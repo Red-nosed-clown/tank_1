@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<SimscapeMultibodyImportXML version="2.0" xmlns="urn:mathworks:SimscapeMultibody:import" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Created by="" on="05/08/26||18:39:24" using="Simscape Multibody Link Version 7.4" from="SolidWorks 30.0.0"/>
+<ModelUnits mass="kilogram" length="millimeter"/>
+<DataUnits mass="kilogram" length="meter"/>
+<RootAssembly name="" uid="" version="144">
+<AssemblyFile name="" type="SolidWorks Assembly"/>
+<InstanceTree>
+<Instance name="履带车仿真用.STEP-1" uid="履带车仿真用.STEP-1" grounded="true" entityUid="履带车仿真用.STEP" rigid="true">
+<Transform>
+<Rotation>1 0 0 0 1 0 0 0 1</Rotation>
+<Translation>0 0 0</Translation>
+</Transform>
+<Instance name="负重轮.STEP-1" uid="负重轮.STEP-1" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 1 0 1 0 -1 0 1.0000000000000001e-15</Rotation>
+<Translation>2.0572472112574789 1.513256126066596 2.5480076873556552</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-4" uid="负重轮.STEP-4" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 1 0 1 0 -1 0 1.0000000000000001e-15</Rotation>
+<Translation>0.84837380243149896 1.501220151836347 2.5480076873556539</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-5" uid="负重轮.STEP-5" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 1 0 1 0 -1 0 1.0000000000000001e-15</Rotation>
+<Translation>1.2592826137897759 1.517221847861967 2.5480076873103799</Translation>
+</Transform>
+</Instance>
+<Instance name="履带.STEP-1" uid="履带.STEP-1" grounded="true" entityUid="履带.STEP*:*默认">
+<Transform>
+<Rotation>1 0 0 0 1 0 0 0 1</Rotation>
+<Translation>0 0 0</Translation>
+</Transform>
+</Instance>
+<Instance name="车体.STEP-1" uid="车体.STEP-1" grounded="true" entityUid="车体.STEP*:*默认">
+<Transform>
+<Rotation>0 0 -1 0 1 0 1 0 0</Rotation>
+<Translation>1.2088797179813959 1.6255305032762251 2.0193876873556551</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-2" uid="负重轮.STEP-2" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 1 0 1 0 -1 0 1.0000000000000001e-15</Rotation>
+<Translation>1.6572475243456559 1.5137565962892361 2.5480076873556552</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-3" uid="负重轮.STEP-3" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 1 0 1 0 -1 0 1.0000000000000001e-15</Rotation>
+<Translation>0.44837411551967599 1.5017206220589869 2.5480076873556539</Translation>
+</Transform>
+</Instance>
+<Instance name="主动轮.STEP-1" uid="主动轮.STEP-1" grounded="true" entityUid="主动轮.STEP*:*默认">
+<Transform>
+<Rotation>0 0.96467065971318566 0.26345876012865288 0 0.26345876012865288 -0.96467065971318566 -1 0 0</Rotation>
+<Translation>2.3563008968469008 1.968796647600044 2.669387687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-9" uid="负重轮.STEP-9" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 -1 0 1 0 1 0 1.0000000000000001e-15</Rotation>
+<Translation>1.2592826137897879 1.5172218478619659 1.4907676874009299</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-7" uid="拖带轮.STEP-7" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 0.97123984200056768 0 0.97123984200056768 0.23810327446448992 -1 0 0</Rotation>
+<Translation>0.85360836506823601 2.0891750261377928 1.318887687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-8" uid="拖带轮.STEP-8" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 0.97123984200056768 0 0.97123984200056768 0.23810327446448992 -1 0 0</Rotation>
+<Translation>1.6534865211933469 2.0752131009879728 1.320887687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-3" uid="拖带轮.STEP-3" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 -0.97123984200056768 0 0.97123984200056768 -0.23810327446448992 1 0 0</Rotation>
+<Translation>0.85360836506823601 2.0891750261377928 2.719887687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-5" uid="拖带轮.STEP-5" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 -0.97123984200056768 0 0.97123984200056768 -0.23810327446448992 1 0 0</Rotation>
+<Translation>0.178454439884948 1.7207305032761691 2.5863876873556539</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-7" uid="负重轮.STEP-7" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 -1 0 1 0 1 0 1.0000000000000001e-15</Rotation>
+<Translation>0.84837380243149896 1.501220151836347 1.490767687355657</Translation>
+</Transform>
+</Instance>
+<Instance name="履带.STEP-2" uid="履带.STEP-2" grounded="true" entityUid="履带.STEP*:*默认">
+<Transform>
+<Rotation>1 0 0 0 1 0 0 0 1</Rotation>
+<Translation>0 0 -1.3</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-1" uid="拖带轮.STEP-1" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 -0.97123984200056768 0 0.97123984200056768 -0.23810327446448992 1 0 0</Rotation>
+<Translation>0.178454439884948 1.7207305032761691 2.739887687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-8" uid="负重轮.STEP-8" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 -1 0 1 0 1 0 1.0000000000000001e-15</Rotation>
+<Translation>2.0572472112574789 1.513256126066596 1.490767687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-4" uid="拖带轮.STEP-4" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 -0.97123984200056768 0 0.97123984200056768 -0.23810327446448992 1 0 0</Rotation>
+<Translation>1.6534865211933469 2.0752131009879728 2.564387687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-6" uid="负重轮.STEP-6" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 1 0 1 0 -1 0 1.0000000000000001e-15</Rotation>
+<Translation>-0.0062681039296879999 2.0327305032765608 2.548007687358429</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-2" uid="拖带轮.STEP-2" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 -0.97123984200056768 0 0.97123984200056768 -0.23810327446448992 1 0 0</Rotation>
+<Translation>1.6534865211933469 2.0752131009879728 2.7178876873556548</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-6" uid="拖带轮.STEP-6" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 0.97123984200056768 0 0.97123984200056768 0.23810327446448992 -1 0 0</Rotation>
+<Translation>0.178454439884948 1.7207305032761691 1.298887687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-10" uid="负重轮.STEP-10" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 -1 0 1 0 1 0 1.0000000000000001e-15</Rotation>
+<Translation>0.44837411551967599 1.5017206220589869 1.490767687355657</Translation>
+</Transform>
+</Instance>
+<Instance name="主动轮.STEP-2" uid="主动轮.STEP-2" grounded="true" entityUid="主动轮.STEP*:*默认">
+<Transform>
+<Rotation>0 0.96467065971318566 -0.26345876012865288 0 0.26345876012865288 0.96467065971318566 1 0 0</Rotation>
+<Translation>2.3563008968469008 1.968796647600044 1.369387687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-12" uid="负重轮.STEP-12" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 -1 0 1 0 1 0 1.0000000000000001e-15</Rotation>
+<Translation>1.6572475243456559 1.5137565962892361 1.490767687355655</Translation>
+</Transform>
+</Instance>
+<Instance name="负重轮.STEP-11" uid="负重轮.STEP-11" grounded="true" entityUid="负重轮.STEP*:*默认">
+<Transform>
+<Rotation>1.0000000000000001e-15 0 -1 0 1 0 1 0 1.0000000000000001e-15</Rotation>
+<Translation>-0.0062681039296879999 2.0327305032765608 1.4907676873528819</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-10" uid="拖带轮.STEP-10" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 0.97123984200056768 0 0.97123984200056768 0.23810327446448992 -1 0 0</Rotation>
+<Translation>0.178454439884948 1.7207305032761691 1.4523876873556549</Translation>
+</Transform>
+</Instance>
+<Instance name="拖带轮.STEP-9" uid="拖带轮.STEP-9" grounded="true" entityUid="拖带轮.STEP*:*默认">
+<Transform>
+<Rotation>0 -0.23810327446448992 0.97123984200056768 0 0.97123984200056768 0.23810327446448992 -1 0 0</Rotation>
+<Translation>1.6534865211933469 2.0752131009879728 1.474387687355655</Translation>
+</Transform>
+</Instance>
+</Instance>
+</InstanceTree>
+<Constraints>
+</Constraints>
+</RootAssembly>
+<Assemblies>
+<Assembly name="履带车仿真用.STEP" uid="履带车仿真用.STEP" version="103">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<AssemblyFile name="履带车仿真用.STEP.sldasm" type="SolidWorks Assembly"/>
+</Assembly>
+</Assemblies>
+<Parts>
+<Part name="主动轮.STEP" uid="主动轮.STEP*:*默认" version="102">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="主动轮.STEP.sldprt" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>20.285632901366096</Mass>
+<CenterOfMass>0 0 0</CenterOfMass>
+<Inertia>0.25300188947885055 0.28365956019981897 0.28365956019981897 0 0 0</Inertia>
+</MassProperties>
+<GeometryFile name="主动轮.STEP_默认_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="履带.STEP" uid="履带.STEP*:*默认" version="102">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="履带.STEP.sldprt" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>103.57989416020855</Mass>
+<CenterOfMass>1.1753802492960195 1.8169279538772134 2.6693876873556546</CenterOfMass>
+<Inertia>13.625551209952762 76.796782123669161 89.515958305954896 2.6825528280624609e-14 7.1255743544754354e-14 2.3455154063565051</Inertia>
+</MassProperties>
+<GeometryFile name="履带.STEP_默认_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="拖带轮.STEP" uid="拖带轮.STEP*:*默认" version="102">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="拖带轮.STEP.sldprt" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>1.2787122476145296</Mass>
+<CenterOfMass>0.026499999999999996 0 0</CenterOfMass>
+<Inertia>0.0054474740138688478 0.0030230622322301916 0.0030230622322301916 0 0 0</Inertia>
+</MassProperties>
+<GeometryFile name="拖带轮.STEP_默认_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="负重轮.STEP" uid="负重轮.STEP*:*默认" version="102">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="负重轮.STEP.sldprt" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>10.743716024658454</Mass>
+<CenterOfMass>-0.12138 0 0</CenterOfMass>
+<Inertia>0.10576806779623676 0.11048967039348588 0.11048967039348591 0 0 0</Inertia>
+</MassProperties>
+<GeometryFile name="负重轮.STEP_默认_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.396078431372549" g="0.40980392156862744" b="0.46666666666666667" a="1"/>
+<Emissive r="0" g="0" b="0" a="1"/>
+<Shininess>0.3125</Shininess>
+</VisualProperties>
+</Part>
+<Part name="车体.STEP" uid="车体.STEP*:*默认" version="140">
+<ModelUnits mass="kilogram" length="millimeter"/>
+<PartFile name="车体.STEP.sldprt" type="SolidWorks Part"/>
+<MassProperties>
+<Mass>95.284599593687659</Mass>
+<CenterOfMass>0 0.35204239178180324 -0.019338501087511391</CenterOfMass>
+<Inertia>74.837072339847424 81.224277167289287 18.899984239906168 0.017112112228560857 -2.4014058916526101e-14 -3.3481249652408621e-15</Inertia>
+</MassProperties>
+<GeometryFile name="车体.STEP_默认_sldprt.STEP" type="STEP"/>
+<VisualProperties>
+<Ambient r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Diffuse r="0.792156862745098" g="0.81960784313725488" b="0.93333333333333335" a="1"/>
+<Specular r="0.69709803921568625" g="0.72125490196078434" b="0.82133333333333336" a="1"/>
+<Emissive r="0.16635294117647056" g="0.17211764705882351" b="0.19600000000000001" a="1"/>
+<Shininess>0.20999999999999999</Shininess>
+</VisualProperties>
+</Part>
+</Parts>
+</SimscapeMultibodyImportXML>
