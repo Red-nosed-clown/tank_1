@@ -6,6 +6,33 @@
 - Rebuild main model: `build_tank1_brake_platform(1)`
 - Run one scenario: `run_tank1_brake_scenario(7)`
 
+## Folder Layout
+
+- `project/`
+  MATLAB Project metadata and startup/path management.
+- `scripts/build/`
+  Model rebuild scripts.
+- `scripts/run/`
+  One-command simulation entry points.
+- `scripts/init/`
+  Parameter initialization scripts.
+- `scripts/scenarios/`
+  Brake scenario definitions.
+- `scripts/dynamics/`
+  Parameterized vehicle dynamics core.
+- `models/main/`
+  Main brake-platform model.
+- `models/reference/proxy/`
+  Proxy-drive and contact evolution baselines.
+- `models/reference/imported/`
+  Imported CAD/Multibody baseline model.
+- `models/reference/legacy/`
+  Earlier reference-based tracked-vehicle baseline.
+- `data/imported/`
+  Import XML and imported data file.
+- `data/geometry/`
+  STEP geometry assets.
+
 ## What This Project Is
 
 This project keeps the imported `tank1` multibody geometry as the 3D visual body and uses a parameterized braking dynamics core to drive:
@@ -20,11 +47,11 @@ This project keeps the imported `tank1` multibody geometry as the 3D visual body
 
 ## Main Files
 
-- `tank1_brake_platform.slx`: main brake-platform model
-- `build_tank1_brake_platform.m`: rebuild script
-- `tank1_brake_platform_init.m`: parameter and scenario initialization
-- `get_tank1_brake_scenario.m`: scenario library
-- `run_tank1_brake_scenario.m`: quickest run entry point
+- `models/main/tank1_brake_platform.slx`: main brake-platform model
+- `scripts/build/build_tank1_brake_platform.m`: rebuild script
+- `scripts/init/tank1_brake_platform_init.m`: parameter and scenario initialization
+- `scripts/scenarios/get_tank1_brake_scenario.m`: scenario library
+- `scripts/run/run_tank1_brake_scenario.m`: quickest run entry point
 - `docs/PROJECT_OVERVIEW.md`: one-page architecture and workflow map
 
 ## Scenario Library

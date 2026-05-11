@@ -9,28 +9,53 @@
 ## 打开后先看什么
 
 1. `README.md`
-2. `tank1_brake_platform.slx`
-3. `tank1_brake_platform_init.m`
-4. `get_tank1_brake_scenario.m`
-5. `run_tank1_brake_scenario.m`
+2. `models/main/tank1_brake_platform.slx`
+3. `scripts/init/tank1_brake_platform_init.m`
+4. `scripts/scenarios/get_tank1_brake_scenario.m`
+5. `scripts/run/run_tank1_brake_scenario.m`
 
 ## 项目结构
 
-- `tank1_brake_platform.slx`
+- `project/`
+  MATLAB Project 文件、启动脚本、路径管理脚本。
+- `scripts/build/`
+  模型重建脚本。
+- `scripts/run/`
+  日常仿真入口。
+- `scripts/init/`
+  参数初始化脚本。
+- `scripts/scenarios/`
+  工况定义。
+- `scripts/dynamics/`
+  动力学核心。
+- `models/main/`
+  主模型。
+- `models/reference/proxy/`
+  代理驱动、单球接触、双球接触阶段模型。
+- `models/reference/imported/`
+  XML 导入原始几何模型。
+- `models/reference/legacy/`
+  旧参考基线模型。
+- `data/imported/`
+  XML 与导入数据文件。
+- `data/geometry/`
+  STEP 几何资产。
+
+- `models/main/tank1_brake_platform.slx`
   主模型。根部是 `x / y / z + yaw / pitch / roll` 六通道驱动，10 个代理负重轮继续承担左右履带角度可视化。
-- `build_tank1_brake_platform.m`
+- `scripts/build/build_tank1_brake_platform.m`
   从 `tank1_proxy_drive.slx` 复制并重建主模型结构。
-- `tank1_brake_platform_init.m`
+- `scripts/init/tank1_brake_platform_init.m`
   从 `tank1` 导入数据中提取质量、惯量、轮心、接地长度等参数，并装载选定场景。
-- `get_tank1_brake_scenario.m`
+- `scripts/scenarios/get_tank1_brake_scenario.m`
   8 个典型制动场景。
-- `tank1_brake_rhs.m` / `tank1_brake_outputs.m` / `tank1_brake_eval.m`
+- `scripts/dynamics/tank1_brake_rhs.m` / `scripts/dynamics/tank1_brake_outputs.m` / `scripts/dynamics/tank1_brake_eval.m`
   参数化动力学核心。负责纵向、侧向、横摆、俯仰、侧倾、左右轮速与监控量计算。
-- `run_tank1_brake_scenario.m`
+- `scripts/run/run_tank1_brake_scenario.m`
   最直接的运行入口。适合日常切场景和快速回归。
-- `tank1_proxy_drive.slx` / `tank1_proxy_contact.slx` / `tank1_proxy_contact_2sphere.slx`
+- `models/reference/proxy/tank1_proxy_drive.slx` / `models/reference/proxy/tank1_proxy_contact.slx` / `models/reference/proxy/tank1_proxy_contact_2sphere.slx`
   历史基线模型，用来回看从代理驱动到接触版的演进。
-- `tank1_simscape_multibody.slx`
+- `models/reference/imported/tank1_simscape_multibody.slx`
   XML 导入的原始几何模型。
 
 ## 主模型里各部分分别干什么
