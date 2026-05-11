@@ -5,8 +5,8 @@ if nargin < 1 || isempty(scenarioId)
     scenarioId = resolve_scenario_id();
 end
 
-projectDir = 'D:\MATLAB\anzhuang\bin\tank1';
 scriptDir = fileparts(mfilename('fullpath'));
+projectDir = scriptDir;
 
 addpath(scriptDir);
 addpath(projectDir);
