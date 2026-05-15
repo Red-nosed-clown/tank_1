@@ -1,26 +1,206 @@
-function scene = get_tank1_visual_scene(~)
-%GET_TANK1_VISUAL_SCENE Return the single flat-ground visual test scene.
+function scene = get_tank1_visual_scene(selector)
+%GET_TANK1_VISUAL_SCENE Return a named validation, braking, or demo scene.
 
+if nargin < 1 || isempty(selector)
+    selector = "Rough_Docking_Road";
+end
+
+if isstruct(selector)
+    scene = selector;
+    return;
+end
+
+selector = lower(strrep(string(selector), " ", "_"));
+scene = local_base_scene();
+
+switch selector
+    case {"rough_docking_road", "rough_docking", "dock_crossing", "default"}
+        scene.name = "Rough_Docking_Road";
+        scene.description = "可自定义不平整对接路面";
+        scene.scene_group = "visual_demo";
+        scene.road_profile_mode = "docking";
+
+    case {"straight_flat", "straight_line"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 2;
+        scene.name = "Straight_Flat";
+        scene.description = "平地直线行驶验证";
+        scene.scene_group = "visual_validation";
+        scene.command_t = [0 1 3 6 8 10];
+        scene.throttle_cmd = [0 0.4 0.8 0.8 0.3 0];
+        scene.steer_cmd = [0 0 0 0 0 0];
+        scene.brake_cmd = [0 0 0 0 0 0];
+
+    case {"differential_command", "differential_left_turn", "left_turn"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 3;
+        scene.name = "Differential_Command";
+        scene.description = "差速命令与左右扭矩分配验证";
+        scene.scene_group = "visual_validation";
+        scene.command_t = [0 1 3 6 8 10];
+        scene.throttle_cmd = [0 0.4 0.8 0.8 0.3 0];
+        scene.steer_cmd = [0 0 0.20 0.20 0.08 0];
+        scene.brake_cmd = [0 0 0 0 0 0];
+        scene.target_steer_level = 0.20;
+
+    case {"brake_stop", "braking"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 4;
+        scene.name = "Brake_Stop";
+        scene.description = "加速后制动减速验证";
+        scene.scene_group = "visual_validation";
+        scene = local_apply_brake_profile(scene, 0.90, 1.00, 0.0, 10.0);
+
+    case {"brake_high_mu_flat", "high_mu_brake", "flat_high_mu"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 11;
+        scene.name = "Brake_HighMu_Flat";
+        scene.description = "高附平路直线制动";
+        scene.scene_group = "brake_realtime";
+        scene.surface_mu_left = 0.85;
+        scene.surface_mu_right = 0.85;
+        scene.target_brake_level = 0.95;
+        scene = local_apply_brake_profile(scene, 0.95, 0.95, 0.0, 10.0);
+
+    case {"brake_low_mu_flat", "low_mu_brake", "flat_low_mu"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 12;
+        scene.name = "Brake_LowMu_Flat";
+        scene.description = "低附平路直线制动";
+        scene.scene_group = "brake_realtime";
+        scene.surface_mu_left = 0.28;
+        scene.surface_mu_right = 0.28;
+        scene.target_brake_level = 0.75;
+        scene = local_apply_brake_profile(scene, 0.80, 0.75, 0.0, 10.0);
+
+    case {"brake_split_mu", "split_mu_brake", "opposite_road"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 13;
+        scene.name = "Brake_SplitMu";
+        scene.description = "对开路面分路附着制动";
+        scene.scene_group = "brake_realtime";
+        scene.surface_mu_left = 0.80;
+        scene.surface_mu_right = 0.22;
+        scene.target_brake_level = 0.85;
+        scene = local_apply_brake_profile(scene, 0.85, 0.85, 0.0, 10.0);
+
+    case {"brake_uphill", "uphill_brake"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 14;
+        scene.name = "Brake_Uphill";
+        scene.description = "上坡制动场景";
+        scene.scene_group = "brake_realtime";
+        scene.grade_longitudinal_deg = 8.0;
+        scene.surface_mu_left = 0.70;
+        scene.surface_mu_right = 0.70;
+        scene.target_brake_level = 0.85;
+        scene = local_apply_brake_profile(scene, 0.90, 0.85, 0.0, 10.0);
+
+    case {"brake_downhill", "downhill_brake"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 15;
+        scene.name = "Brake_Downhill";
+        scene.description = "下坡制动场景";
+        scene.scene_group = "brake_realtime";
+        scene.grade_longitudinal_deg = -8.0;
+        scene.surface_mu_left = 0.70;
+        scene.surface_mu_right = 0.70;
+        scene.target_brake_level = 0.90;
+        scene = local_apply_brake_profile(scene, 0.80, 0.90, 0.0, 10.0);
+
+    case {"brake_docking_road", "dock_brake", "docking_brake"}
+        scene.id = 16;
+        scene.name = "Brake_Docking_Road";
+        scene.description = "对接路面制动场景";
+        scene.scene_group = "brake_realtime";
+        scene.road_profile_mode = "docking";
+        scene.surface_mu_left = 0.65;
+        scene.surface_mu_right = 0.65;
+        scene.target_brake_level = 0.85;
+        scene = local_apply_brake_profile(scene, 0.85, 0.85, 0.0, 12.0);
+
+    case {"diff_brake_turn", "differential_brake_turn", "diff_brake"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 17;
+        scene.name = "Diff_Brake_Turn";
+        scene.description = "差速制动转向场景";
+        scene.scene_group = "brake_realtime";
+        scene.surface_mu_left = 0.72;
+        scene.surface_mu_right = 0.72;
+        scene.diff_brake_bias = 0.55;
+        scene.target_brake_level = 0.90;
+        scene.target_steer_level = 0.35;
+        scene = local_apply_brake_profile(scene, 0.75, 0.90, 0.35, 10.0);
+
+    otherwise
+        error('tank1:UnknownScene', 'Unknown scene selector: %s', selector);
+end
+end
+
+function scene = local_base_scene()
 scene = struct( ...
     'id', 1, ...
-    'name', "Flat_Ground", ...
-    'description', "最小 Simscape 接地动力学基线", ...
-    'terrain_mode', "plane", ...
+    'name', "Rough_Docking_Road", ...
+    'description', "可自定义不平整对接路面", ...
+    'scene_group', "visual_demo", ...
+    'terrain_mode', "grid_surface", ...
+    'road_profile_mode', "docking", ...
     't_stop', 12.0, ...
-    'road_length', 28.0, ...
+    'road_length', 40.0, ...
     'road_width', 4.2, ...
+    'road_grid_step_m', 0.10, ...
+    'marker_count', 8, ...
     'marker_spacing', 4.0, ...
-    'post_spacing', 4.0, ...
-    'elev_amp', 0.0, ...
-    'elev_wave_len', 3.0, ...
-    'plateau_start_x', 0.0, ...
-    'plateau_flat_len', 0.0, ...
-    'plateau_ramp_len', 0.0, ...
-    'plateau_height', 0.0, ...
+    'dock_joint_center_s_m', 11.5, ...
+    'dock_step_height_m', 0.030, ...
+    'dock_transition_half_len_m', 0.18, ...
+    'joint_bump_height_m', 0.010, ...
+    'joint_bump_width_m', 0.12, ...
+    'base_rough_amp_m', 0.004, ...
+    'base_rough_wave_len_m', 1.80, ...
+    'joint_rough_amp_m', 0.008, ...
+    'joint_rough_wave_len_m', 0.30, ...
+    'joint_rough_span_m', 1.20, ...
     'travel_direction_sign', -1, ...
     'rear_margin', 4.0, ...
-    'drive_force_gain', 90.0, ...
-    'drive_t', [0 1 3 8 10 12], ...
-    'drive_left', [0 1.5 3.0 3.0 1.5 0], ...
-    'drive_right', [0 1.5 3.0 3.0 1.5 0]);
+    'command_t', [0 1 3 8 10 12], ...
+    'throttle_cmd', [0 0.5 1.0 1.0 0.5 0], ...
+    'steer_cmd', [0 0 0 0 0 0], ...
+    'brake_cmd', [0 0 0 0 0 0], ...
+    'max_side_drive_torque_n_m', 225.0, ...
+    'max_side_brake_torque_n_m', 225.0, ...
+    'surface_mu_left', 0.70, ...
+    'surface_mu_right', 0.70, ...
+    'grade_longitudinal_deg', 0.0, ...
+    'grade_lateral_deg', 0.0, ...
+    'target_throttle_level', 1.00, ...
+    'target_brake_level', 0.0, ...
+    'target_steer_level', 0.0, ...
+    'diff_brake_bias', 0.0, ...
+    'steer_drive_split_gain', 0.35, ...
+    'steer_brake_split_gain', 1.00, ...
+    'initial_speed_mps', 0.0, ...
+    'reduced_order_sample_time_s', 0.01);
+end
+
+function scene = local_make_flat_scene(scene)
+scene.road_profile_mode = "flat";
+scene.road_length = 30.0;
+scene.marker_count = 6;
+scene.dock_step_height_m = 0.0;
+scene.joint_bump_height_m = 0.0;
+scene.base_rough_amp_m = 0.0;
+scene.joint_rough_amp_m = 0.0;
+scene.joint_rough_span_m = 0.0;
+end
+
+function scene = local_apply_brake_profile(scene, throttleLevel, brakeLevel, steerLevel, stopTime)
+scene.t_stop = stopTime;
+scene.target_throttle_level = throttleLevel;
+scene.target_brake_level = brakeLevel;
+scene.target_steer_level = steerLevel;
+scene.command_t = [0 0.8 2.0 3.8 5.8 8.0 stopTime];
+scene.throttle_cmd = [0 0.35 throttleLevel throttleLevel 0.0 0.0 0.0];
+scene.steer_cmd = [0 0 0 steerLevel steerLevel 0 0];
+scene.brake_cmd = [0 0 0 0 brakeLevel brakeLevel 0.20 * brakeLevel];
 end

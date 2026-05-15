@@ -18,3 +18,9 @@ fprintf('  - scripts/\n');
 fprintf('  - models/\n');
 fprintf('  - data/\n');
 fprintf('\n');
+
+try
+    run_tank1_visual_example();
+catch ME
+    warning('Tank1:autoStartFailed', 'Auto-start failed: %s', ME.message);
+end
