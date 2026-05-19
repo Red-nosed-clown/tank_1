@@ -25,7 +25,7 @@ open_tank1_visual_three_view();
 
 ## 相机参考点
 
-模型已经在 `TankContact/TankAssembly` 中放置了三组相机参考点。
+模型已经在 `VehicleDynamicsModel/VehicleRunningGear/VisualizationAnchors` 中放置了三组相机参考点。
 
 ### 跟车视角
 

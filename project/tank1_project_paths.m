@@ -18,6 +18,7 @@ paths.models.main = fullfile(paths.models.root, 'main');
 
 paths.scripts = struct();
 paths.scripts.root = fullfile(projectRoot, 'scripts');
+paths.scripts.build = fullfile(paths.scripts.root, 'build');
 paths.scripts.run = fullfile(paths.scripts.root, 'run');
 paths.scripts.init = fullfile(paths.scripts.root, 'init');
 paths.scripts.scenarios = fullfile(paths.scripts.root, 'scenarios');
@@ -31,6 +32,7 @@ paths.files = struct();
 paths.files.project = fullfile(projectRoot, 'Tank1_Brake_Platform.prj');
 paths.files.mainModel = fullfile(paths.models.main, 'tank1_visual_example.slx');
 paths.files.visualExampleModel = paths.files.mainModel;
+paths.files.reducedOrderModel = fullfile(paths.models.main, 'tank1_reduced_order_brake.slx');
 paths.files.importData = fullfile(paths.data.imported, 'tank1_simscape_multibody_DataFile.m');
 paths.files.importXml = fullfile(paths.data.imported, 'tank1_import.xml');
 end

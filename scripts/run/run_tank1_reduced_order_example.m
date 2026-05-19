@@ -121,9 +121,9 @@ commandStruct = struct( ...
 end
 
 function summary = local_build_summary(simOut)
-hil = double(simOut.tank1ReducedHil.signals.values);
-state = double(simOut.tank1ReducedState.signals.values);
-road = double(simOut.tank1ReducedRoadInfo.signals.values);
+hil = local_signal_matrix(simOut.tank1ReducedHil);
+state = local_signal_matrix(simOut.tank1ReducedState);
+road = local_signal_matrix(simOut.tank1ReducedRoadInfo);
 
 summary = struct();
 summary.final_speed_mps = hil(end, 1);
@@ -138,6 +138,9 @@ summary.peak_speed_mps = max(hil(:, 1));
 summary.peak_abs_yaw_rate_radps = max(abs(hil(:, 2)));
 summary.peak_abs_pitch_rad = max(abs(hil(:, 3)));
 summary.peak_abs_roll_rad = max(abs(hil(:, 4)));
+summary.peak_left_brake_torque_n_m = max(hil(:, 7));
+summary.peak_right_brake_torque_n_m = max(hil(:, 8));
+summary.peak_brake_torque_split_n_m = max(abs(hil(:, 7) - hil(:, 8)));
 summary.final_world_x_m = state(end, 1);
 summary.final_world_y_m = state(end, 2);
 summary.final_yaw_rad = state(end, 3);
@@ -146,4 +149,19 @@ summary.mu_left = road(end, 2);
 summary.mu_right = road(end, 3);
 summary.grade_long_deg = road(end, 4);
 summary.grade_lat_deg = road(end, 5);
+summary.road_height_m = road(end, 6);
+end
+
+function values = local_signal_matrix(signalStruct)
+values = double(signalStruct.signals.values);
+values = squeeze(values);
+signalWidth = double(signalStruct.signals.dimensions(1));
+if isvector(values)
+    values = reshape(values, [], signalWidth);
+    return;
+end
+
+if size(values, 1) == signalWidth
+    values = values.';
+end
 end

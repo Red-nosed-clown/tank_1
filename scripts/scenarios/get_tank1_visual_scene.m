@@ -51,7 +51,7 @@ switch selector
         scene.scene_group = "visual_validation";
         scene = local_apply_brake_profile(scene, 0.90, 1.00, 0.0, 10.0);
 
-    case {"brake_high_mu_flat", "high_mu_brake", "flat_high_mu"}
+    case {"brake_high_mu_flat", "brake_highmu_flat", "high_mu_brake", "flat_high_mu"}
         scene = local_make_flat_scene(scene);
         scene.id = 11;
         scene.name = "Brake_HighMu_Flat";
@@ -62,7 +62,7 @@ switch selector
         scene.target_brake_level = 0.95;
         scene = local_apply_brake_profile(scene, 0.95, 0.95, 0.0, 10.0);
 
-    case {"brake_low_mu_flat", "low_mu_brake", "flat_low_mu"}
+    case {"brake_low_mu_flat", "brake_lowmu_flat", "low_mu_brake", "flat_low_mu"}
         scene = local_make_flat_scene(scene);
         scene.id = 12;
         scene.name = "Brake_LowMu_Flat";
@@ -73,7 +73,7 @@ switch selector
         scene.target_brake_level = 0.75;
         scene = local_apply_brake_profile(scene, 0.80, 0.75, 0.0, 10.0);
 
-    case {"brake_split_mu", "split_mu_brake", "opposite_road"}
+    case {"brake_split_mu", "brake_splitmu", "split_mu_brake", "opposite_road"}
         scene = local_make_flat_scene(scene);
         scene.id = 13;
         scene.name = "Brake_SplitMu";
@@ -108,7 +108,7 @@ switch selector
         scene.target_brake_level = 0.90;
         scene = local_apply_brake_profile(scene, 0.80, 0.90, 0.0, 10.0);
 
-    case {"brake_docking_road", "dock_brake", "docking_brake"}
+    case {"brake_docking_road", "brake_dockingroad", "dock_brake", "docking_brake"}
         scene.id = 16;
         scene.name = "Brake_Docking_Road";
         scene.description = "对接路面制动场景";
@@ -119,7 +119,7 @@ switch selector
         scene.target_brake_level = 0.85;
         scene = local_apply_brake_profile(scene, 0.85, 0.85, 0.0, 12.0);
 
-    case {"diff_brake_turn", "differential_brake_turn", "diff_brake"}
+    case {"diff_brake_turn", "diff_braketurn", "differential_brake_turn", "diff_brake"}
         scene = local_make_flat_scene(scene);
         scene.id = 17;
         scene.name = "Diff_Brake_Turn";

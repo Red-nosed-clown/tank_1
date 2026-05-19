@@ -24,6 +24,14 @@ results = validate_tank1_visual_example();
 
 The script writes `tank1ValidationResults` into the base workspace.
 
+For the reduced-order braking model, run:
+
+```matlab
+reducedResults = validate_tank1_reduced_order_example();
+```
+
+The script writes `tank1ReducedValidationResults` into the base workspace.
+
 ## Validation Scenes
 
 ### `Straight_Flat`
@@ -67,3 +75,25 @@ The validation script currently checks simple behavioral indicators:
 
 These checks are intended for model-regression screening during development.
 They are not physical certification limits.
+
+## Reduced-Order Brake Validation
+
+The reduced-order model currently validates:
+
+- `Brake_HighMu_Flat`
+- `Brake_SplitMu`
+- `Brake_Downhill`
+- `Brake_Docking_Road`
+- `Diff_Brake_Turn`
+
+Current reduced-order acceptance intent:
+
+- speed builds up before braking
+- speed drops after braking
+- split-mu and diff-brake scenes create measurable yaw response
+- docking-road braking still excites pitch response
+- left-right brake torque split appears in the asymmetric braking scene
+
+The reduced-order suite is intended for rapid regression checks on the
+fixed-step real-time candidate model. It is not a replacement for the
+existing 3D visual-model validation.

@@ -8,6 +8,7 @@
 - `6-DOF` 车体运动
 - 多接地点轮地接触
 - 扭矩输入接口
+- 固定步长 reduced-order 制动动力学模型
 
 ## 当前口径
 
@@ -21,33 +22,47 @@
 
 ## 顶层模块
 
-- `Config`
+- `SimulationEnvironment`
   机构配置、求解器配置和世界坐标相关设置。
-- `Drive`
+- `DriveAndCommand`
   `ThrottleCmd / SteerCmd / BrakeCmd` 驾驶指令到左右侧扭矩的映射。
-- `Ground`
+- `GroundModel`
   单一共享地面与地面参考可视化。
-- `TankContact`
-  车体、轮组、轮地接触与状态输出主体。
-- `Scopes`
+- `VehicleDynamicsModel`
+  车体、悬架、轮组、轮地接触与状态输出主体。
+- `MonitorAndOutputs`
   主要信号监视和输出。
 
 ## 关键脚本
 
 - `scripts/run/run_tank1_visual_example.m`
   运行入口，仿真后附加 `tank1BodyEulerRPY`、`tank1BodyGroundSpeed` 和 `tank1DriveCommand` 输出。
+- `scripts/run/run_tank1_reduced_order_example.m`
+  reduced-order 模型运行入口，输出 `tank1ReducedSummary` 和 HIL 预留量。
+- `scripts/run/open_tank1_reduced_order_panel.m`
+  打开制动场景和参数配置面板。
+- `scripts/run/run_tank1_brake_scene_demo.m`
+  用同一场景依次运行 reduced-order 模型和 visual 模型。
 - `scripts/run/validate_tank1_visual_example.m`
   顺序运行标准验证场景并输出通过情况与关键指标。
+- `scripts/run/validate_tank1_reduced_order_example.m`
+  顺序运行 reduced-order 制动场景验证集。
 - `scripts/run/open_tank1_visual_three_view.m`
   运行模型并打印 `Mechanics Explorer` 三视图相机配置指引。
 - `scripts/init/tank1_visual_example_init.m`
   初始化质量、几何、接地长度、轮组分组、临时支撑参数等。
+- `scripts/init/tank1_reduced_order_example_init.m`
+  初始化 reduced-order 场景向量、参数向量与面板默认值。
 - `scripts/scenarios/get_tank1_visual_scene.m`
-  定义对接路面参数与 `throttle/steer/brake` 场景命令，并支持多个验证场景。
+  定义对接路面参数与 `throttle/steer/brake` 场景命令，并支持 visual / braking 场景。
 - `docs/VALIDATION_GUIDE.md`
   说明验证场景、运行入口与当前通过标准。
 - `docs/THREE_VIEW_GUIDE.md`
   说明三维动画中的跟车、俯视和侧视相机配置。
+- `docs/REDUCED_ORDER_GUIDE.md`
+  说明 reduced-order 模型、场景面板和联动演示入口。
+- `docs/USER_MANUAL.md`
+  提供完整中文使用说明，包括目录作用、运行方法、场景配置和结果查看方式。
 
 ## 当前建模状态
 
@@ -55,10 +70,15 @@
 - 轮地接触采用点云轮廓与接触块组合
 - 车体根部已经放开到 `6-DOF`
 - 驱动输入已整理为 `ThrottleCmd / SteerCmd / BrakeCmd` 接口，并映射为左右侧扭矩
-- `Scopes` 可直接监视位置、速度、扭矩、驾驶命令和车体角速度
+- `VehicleDynamicsModel` 已拆分为 `BodyAssembly`、`DriveTorqueDistribution`、`BodyStateOutputs` 和 `VehicleRunningGear`
+- `VehicleRunningGear` 已拆分为 `BodyGeometryAssembly`、`SuspensionAssembly`、`WheelsetAssembly`、`GroundAndContactAssembly`、`VisualizationAnchors`、`WheelTorqueDistribution`
+- `MonitorAndOutputs` 可直接监视位置、速度、扭矩、驾驶命令和车体角速度
 - 运行后可直接得到位姿、四元数、角速度、欧拉角、地面速度和驾驶命令
-- `TankAssembly` 已增加 `CamFollow_*`、`CamTop_*`、`CamSide_*` 三组相机参考点，用于 `Mechanics Explorer` 动态相机
+- `VisualizationAnchors` 已增加 `CamFollow_*`、`CamTop_*`、`CamSide_*` 三组相机参考点，用于 `Mechanics Explorer` 动态相机
 - 当前验证场景覆盖直线行驶、差速命令扭矩分配、制动响应和不平路面响应
+- reduced-order 模型已增加 `StateMemory + MATLAB Function` 离散动力学内核，覆盖纵向、侧向等效、横摆、俯仰、侧倾和左右等效履带转速
+- reduced-order 场景当前覆盖高附、低附、分路附着、上下坡、对接路面和差速制动转向
+- reduced-order 输出已整理为 `tank1ReducedState`、`tank1ReducedHil`、`tank1ReducedRoadInfo`
 
 ## 仍在迭代的部分
 
@@ -69,13 +89,15 @@
 
 ## 交付建议
 
-如果仅用于老师查看当前工作进展，建议重点查看：
 
 1. `README.md`
-2. `docs/THREE_VIEW_GUIDE.md`
-3. `docs/VALIDATION_GUIDE.md`
-4. `models/main/tank1_visual_example.slx`
-5. `scripts/scenarios/get_tank1_visual_scene.m`
-6. `scripts/run/run_tank1_visual_example.m`
-7. `scripts/run/open_tank1_visual_three_view.m`
-8. `scripts/run/validate_tank1_visual_example.m`
+2. `docs/USER_MANUAL.md`
+3. `docs/REDUCED_ORDER_GUIDE.md`
+4. `docs/THREE_VIEW_GUIDE.md`
+5. `docs/VALIDATION_GUIDE.md`
+6. `models/main/tank1_visual_example.slx`
+7. `models/main/tank1_reduced_order_brake.slx`
+8. `scripts/scenarios/get_tank1_visual_scene.m`
+9. `scripts/run/run_tank1_visual_example.m`
+10. `scripts/run/run_tank1_reduced_order_example.m`
+11. `scripts/run/open_tank1_reduced_order_panel.m`
