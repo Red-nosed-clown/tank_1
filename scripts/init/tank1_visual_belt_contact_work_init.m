@@ -33,10 +33,23 @@ tank1Visual.wheel_groups = struct( ...
     'right_track_z_m', params.wheel_z_levels_m(end));
 
 assignin('base', 'tank1Visual', tank1Visual);
-if strcmpi(string(scene.control_mode), "RLBrake") && exist('tank1_create_td3_agent', 'file') == 2
-    if evalin('base', 'exist(''tank1TD3Agent'', ''var'')') ~= 1
-        assignin('base', 'tank1TD3Agent', tank1_create_td3_agent(tank1Visual));
-    end
+local_ensure_td3_agent(tank1Visual);
+end
+
+function local_ensure_td3_agent(tank1Visual)
+if exist('tank1_create_td3_agent', 'file') ~= 2
+    return;
+end
+
+if evalin('base', 'exist(''tank1TD3Agent'', ''var'')') == 1
+    return;
+end
+
+try
+    assignin('base', 'tank1TD3Agent', tank1_create_td3_agent(tank1Visual));
+catch ME
+    warning('tank1:RLAgentInitFailed', ...
+        'Unable to initialize tank1TD3Agent automatically: %s', ME.message);
 end
 end
 
