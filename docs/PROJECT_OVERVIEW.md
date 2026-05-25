@@ -1,103 +1,83 @@
-# Tank1 Project Overview
+# Project Overview
 
-## 一句话说明
+## Active Model
 
-当前工程是一个用于继续扩展的车辆接地动力学原型，重点展示：
+The active model is `models/main/tank1_visual_belt_contact_work.slx`.
 
-- 统一 `Grid Surface` 路面
-- `6-DOF` 车体运动
-- 多接地点轮地接触
-- 扭矩输入接口
-- 固定步长 reduced-order 制动动力学模型
+This model is the single working integration point for:
 
-## 当前口径
+- braking scene selection and panel overrides;
+- road surface generation;
+- real `Grid Surface` contact through `RoadSurface`;
+- visual road overlays through `RoadVisualization`;
+- belt/running-gear parameter loading;
+- Multibody motion and output logging.
+- TD3 closed-loop brake control through `RLBrakeController`.
 
-当前模型按以下口径理解和验收：
+## Runtime Flow
 
-- `履带车外形 + 轮式等效接地动力学简化模型`
-- 履带主要用于外观显示，不作为真实履带链节动力学求解对象
-- 接地采用 `10` 个等效轮式接触点近似，不建立真实履带链节循环、张紧和啮合
-- 转向采用左右侧差速驱动/制动等效实现
-- 本工程当前关注的是结构、接口、参数化和可演示性，不是高保真履带系统还原
+```text
+open_tank1_visual_brake_scene_panel
+        │
+        ▼
+apply_tank1_visual_brake_scene
+        │
+        ├─ make_tank1_visual_brake_scene
+        ├─ tank1_visual_belt_contact_work_init
+        ├─ tank1_belt_param_load_custom
+        └─ tank1_prepare_visual_belt_contact_work_model
+        │
+        ▼
+run_tank1_visual_belt_contact_work
+        │
+        ▼
+tank1_visual_belt_contact_work.slx
+```
 
-## 顶层模块
+RL training and evaluation use the same plant:
 
-- `SimulationEnvironment`
-  机构配置、求解器配置和世界坐标相关设置。
-- `DriveAndCommand`
-  `ThrottleCmd / SteerCmd / BrakeCmd` 驾驶指令到左右侧扭矩的映射。
-- `GroundModel`
-  单一共享地面与地面参考可视化。
-- `VehicleDynamicsModel`
-  车体、悬架、轮组、轮地接触与状态输出主体。
-- `MonitorAndOutputs`
-  主要信号监视和输出。
+```text
+tank1_create_rl_env
+        │
+        ├─ tank1_install_rl_brake_controller
+        ├─ apply_tank1_visual_brake_scene(ControlMode="RLBrake")
+        ├─ tank1_rl_specs
+        └─ tank1_create_td3_agent
+        │
+        ▼
+train_tank1_td3_brake_controller / evaluate_tank1_brake_strategies
+```
 
-## 关键脚本
+## Directory Map
 
-- `scripts/run/run_tank1_visual_example.m`
-  运行入口，仿真后附加 `tank1BodyEulerRPY`、`tank1BodyGroundSpeed` 和 `tank1DriveCommand` 输出。
-- `scripts/run/run_tank1_reduced_order_example.m`
-  reduced-order 模型运行入口，输出 `tank1ReducedSummary` 和 HIL 预留量。
-- `scripts/run/open_tank1_reduced_order_panel.m`
-  打开制动场景和参数配置面板。
-- `scripts/run/run_tank1_brake_scene_demo.m`
-  用同一场景依次运行 reduced-order 模型和 visual 模型。
-- `scripts/run/validate_tank1_visual_example.m`
-  顺序运行标准验证场景并输出通过情况与关键指标。
-- `scripts/run/validate_tank1_reduced_order_example.m`
-  顺序运行 reduced-order 制动场景验证集。
-- `scripts/run/open_tank1_visual_three_view.m`
-  运行模型并打印 `Mechanics Explorer` 三视图相机配置指引。
-- `scripts/init/tank1_visual_example_init.m`
-  初始化质量、几何、接地长度、轮组分组、临时支撑参数等。
-- `scripts/init/tank1_reduced_order_example_init.m`
-  初始化 reduced-order 场景向量、参数向量与面板默认值。
-- `scripts/scenarios/get_tank1_visual_scene.m`
-  定义对接路面参数与 `throttle/steer/brake` 场景命令，并支持 visual / braking 场景。
-- `docs/VALIDATION_GUIDE.md`
-  说明验证场景、运行入口与当前通过标准。
-- `docs/THREE_VIEW_GUIDE.md`
-  说明三维动画中的跟车、俯视和侧视相机配置。
-- `docs/REDUCED_ORDER_GUIDE.md`
-  说明 reduced-order 模型、场景面板和联动演示入口。
-- `docs/USER_MANUAL.md`
-  提供完整中文使用说明，包括目录作用、运行方法、场景配置和结果查看方式。
+- `models/main/` - current Simulink model.
+- `scripts/run/` - run entry, panel, scene application, and external input helpers.
+- `scripts/rl/` - RL controller installation, TD3 agent/env creation, training, evaluation, metrics, and reports.
+- `scripts/init/` - geometry, belt, road, and workspace initialization.
+- `scripts/scenarios/` - braking scene presets and runtime overrides.
+- `data/imported/` - CAD import data used by initialization.
+- `data/geometry/` - source STEP geometry.
+- `docs/` - current progress notes and project guidance.
 
-## 当前建模状态
+## Ground Contract
 
-- 路面采用单一共享 `Grid Surface`
-- 轮地接触采用点云轮廓与接触块组合
-- 车体根部已经放开到 `6-DOF`
-- 驱动输入已整理为 `ThrottleCmd / SteerCmd / BrakeCmd` 接口，并映射为左右侧扭矩
-- `VehicleDynamicsModel` 已拆分为 `BodyAssembly`、`DriveTorqueDistribution`、`BodyStateOutputs` 和 `VehicleRunningGear`
-- `VehicleRunningGear` 已拆分为 `BodyGeometryAssembly`、`SuspensionAssembly`、`WheelsetAssembly`、`GroundAndContactAssembly`、`VisualizationAnchors`、`WheelTorqueDistribution`
-- `MonitorAndOutputs` 可直接监视位置、速度、扭矩、驾驶命令和车体角速度
-- 运行后可直接得到位姿、四元数、角速度、欧拉角、地面速度和驾驶命令
-- `VisualizationAnchors` 已增加 `CamFollow_*`、`CamTop_*`、`CamSide_*` 三组相机参考点，用于 `Mechanics Explorer` 动态相机
-- 当前验证场景覆盖直线行驶、差速命令扭矩分配、制动响应和不平路面响应
-- reduced-order 模型已增加 `StateMemory + MATLAB Function` 离散动力学内核，覆盖纵向、侧向等效、横摆、俯仰、侧倾和左右等效履带转速
-- reduced-order 场景当前覆盖高附、低附、分路附着、上下坡、对接路面和差速制动转向
-- reduced-order 输出已整理为 `tank1ReducedState`、`tank1ReducedHil`、`tank1ReducedRoadInfo`
+`RoadSurface` is the only physical contact ground. It is built from:
 
-## 仍在迭代的部分
+```matlab
+tank1Visual.road.surface_x_m
+tank1Visual.road.surface_y_m
+tank1Visual.road.surface_z_m
+```
 
-- 悬架刚度/阻尼和接触参数还在调试
-- `root_support` 已改成带缩放系数的过渡支撑，默认较原始值小幅弱化，并可继续下调
-- 左右轮地载荷分配、制动响应和接缝冲击响应还需要继续校核
-- 主动轮、拖带轮和履带当前不按真实接地承载部件验收
+`RoadVisualization` is only for visual layers such as split-mu coloring, docking-road markers, and reference stripes.
 
-## 交付建议
+## Control Contract
 
+RL mode sets `tank1Visual.scene.control_mode` to `"RLBrake"`, starts the vehicle through `initial_speed_mps`, and keeps manual throttle/brake/steer inputs at zero. The TD3 action is a two-element vector: left and right brake torque in N*m. The observation vector contains speed, body rates, lateral state, previous brake torque, road friction, and grade terms.
 
-1. `README.md`
-2. `docs/USER_MANUAL.md`
-3. `docs/REDUCED_ORDER_GUIDE.md`
-4. `docs/THREE_VIEW_GUIDE.md`
-5. `docs/VALIDATION_GUIDE.md`
-6. `models/main/tank1_visual_example.slx`
-7. `models/main/tank1_reduced_order_brake.slx`
-8. `scripts/scenarios/get_tank1_visual_scene.m`
-9. `scripts/run/run_tank1_visual_example.m`
-10. `scripts/run/run_tank1_reduced_order_example.m`
-11. `scripts/run/open_tank1_reduced_order_panel.m`
+## Recommended Next Checks
+
+1. Train on `Brake_HighMu_Flat` with a short horizon and verify reward convergence.
+2. Evaluate the trained policy on `Brake_LowMu_Flat` and `Brake_SplitMu`.
+3. Compare stopping distance, yaw rate, pitch, lateral offset, and brake smoothness.
+4. Use Multibody visualization to inspect body attitude and road/contact behavior for failed episodes.

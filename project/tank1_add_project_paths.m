@@ -7,6 +7,7 @@ addpath(paths.project);
 addpath(paths.scripts.run);
 addpath(paths.scripts.init);
 addpath(paths.scripts.scenarios);
+addpath(paths.scripts.rl);
 addpath(paths.data.imported);
 addpath(paths.models.main);
 end

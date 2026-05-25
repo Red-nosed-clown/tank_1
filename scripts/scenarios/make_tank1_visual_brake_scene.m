@@ -1,0 +1,123 @@
+function scene = make_tank1_visual_brake_scene(sceneSelector, varargin)
+%MAKE_TANK1_VISUAL_BRAKE_SCENE Build a visual-model braking scene with overrides.
+
+if nargin < 1 || isempty(sceneSelector)
+    sceneSelector = "Brake_HighMu_Flat";
+end
+
+if isstruct(sceneSelector) && isfield(sceneSelector, 'scene_preset')
+    panel = sceneSelector;
+    sceneSelector = panel.scene_preset;
+    varargin = [local_panel_to_name_value(panel), varargin];
+end
+
+p = inputParser;
+addParameter(p, 'SurfaceMuLeft', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'SurfaceMuRight', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'LongitudinalGradeDeg', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'LateralGradeDeg', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'BrakeLevel', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'ThrottleLevel', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'SteerLevel', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'DiffBrakeBias', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'RoadStepHeightM', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'JointBumpHeightM', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'BaseRoughAmpM', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'StopTime', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'MaxBrakeTorqueNm', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'MaxDriveTorqueNm', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'InitialSpeedMps', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'ControlMode', "", @(x) ischar(x) || (isstring(x) && isscalar(x)));
+addParameter(p, 'RLSampleTime', NaN, @local_is_scalar_or_nan);
+parse(p, varargin{:});
+opts = p.Results;
+
+scene = get_tank1_visual_scene(sceneSelector);
+scene = local_apply_if_finite(scene, 'surface_mu_left', opts.SurfaceMuLeft);
+scene = local_apply_if_finite(scene, 'surface_mu_right', opts.SurfaceMuRight);
+scene = local_apply_if_finite(scene, 'grade_longitudinal_deg', opts.LongitudinalGradeDeg);
+scene = local_apply_if_finite(scene, 'grade_lateral_deg', opts.LateralGradeDeg);
+scene = local_apply_if_finite(scene, 'target_brake_level', opts.BrakeLevel);
+scene = local_apply_if_finite(scene, 'target_throttle_level', opts.ThrottleLevel);
+scene = local_apply_if_finite(scene, 'target_steer_level', opts.SteerLevel);
+scene = local_apply_if_finite(scene, 'diff_brake_bias', opts.DiffBrakeBias);
+scene = local_apply_if_finite(scene, 'dock_step_height_m', opts.RoadStepHeightM);
+scene = local_apply_if_finite(scene, 'joint_bump_height_m', opts.JointBumpHeightM);
+scene = local_apply_if_finite(scene, 'base_rough_amp_m', opts.BaseRoughAmpM);
+scene = local_apply_if_finite(scene, 't_stop', opts.StopTime);
+scene = local_apply_if_finite(scene, 'max_side_brake_torque_n_m', opts.MaxBrakeTorqueNm);
+scene = local_apply_if_finite(scene, 'max_side_drive_torque_n_m', opts.MaxDriveTorqueNm);
+scene = local_apply_if_finite(scene, 'initial_speed_mps', opts.InitialSpeedMps);
+scene = local_apply_if_finite(scene, 'rl_sample_time_s', opts.RLSampleTime);
+if strlength(string(opts.ControlMode)) > 0
+    scene.control_mode = string(opts.ControlMode);
+end
+scene = local_rebuild_command_profile(scene);
+end
+
+function tf = local_is_scalar_or_nan(value)
+tf = isempty(value) || ...
+    (isnumeric(value) && isscalar(value) && (isfinite(value) || isnan(value)));
+end
+
+function scene = local_apply_if_finite(scene, fieldName, value)
+if isnumeric(value) && isscalar(value) && isfinite(value)
+    scene.(fieldName) = double(value);
+end
+end
+
+function scene = local_rebuild_command_profile(scene)
+stopTime = max(0.1, double(scene.t_stop));
+scene.t_stop = stopTime;
+throttleLevel = max(0.0, double(scene.target_throttle_level));
+brakeLevel = max(0.0, double(scene.target_brake_level));
+steerLevel = double(scene.target_steer_level);
+
+if throttleLevel <= 0.0 && brakeLevel <= 0.0 && abs(steerLevel) <= 0.0
+    scene.command_t = [0 stopTime];
+    scene.throttle_cmd = [0 0];
+    scene.steer_cmd = [0 0];
+    scene.brake_cmd = [0 0];
+    return;
+end
+
+if stopTime >= 6.0
+    releaseTime = min(stopTime - 0.6, 8.0);
+    scene.command_t = [0 0.8 2.0 3.8 5.8 releaseTime stopTime];
+else
+    scene.command_t = linspace(0, stopTime, 7);
+end
+scene.throttle_cmd = [0 0.35 * throttleLevel throttleLevel throttleLevel 0.0 0.0 0.0];
+scene.steer_cmd = [0 0 0 steerLevel steerLevel 0 0];
+scene.brake_cmd = [0 0 0 0 brakeLevel brakeLevel 0.20 * brakeLevel];
+end
+
+function nv = local_panel_to_name_value(panel)
+fieldMap = { ...
+    'surface_mu_left', 'SurfaceMuLeft'; ...
+    'surface_mu_right', 'SurfaceMuRight'; ...
+    'longitudinal_grade_deg', 'LongitudinalGradeDeg'; ...
+    'lateral_grade_deg', 'LateralGradeDeg'; ...
+    'brake_level', 'BrakeLevel'; ...
+    'throttle_level', 'ThrottleLevel'; ...
+    'steer_level', 'SteerLevel'; ...
+    'diff_brake_bias', 'DiffBrakeBias'; ...
+    'road_step_height_m', 'RoadStepHeightM'; ...
+    'joint_bump_height_m', 'JointBumpHeightM'; ...
+    'base_rough_amp_m', 'BaseRoughAmpM'; ...
+    'stop_time_s', 'StopTime'; ...
+    'max_brake_torque_n_m', 'MaxBrakeTorqueNm'; ...
+    'max_drive_torque_n_m', 'MaxDriveTorqueNm'; ...
+    'initial_speed_mps', 'InitialSpeedMps'; ...
+    'control_mode', 'ControlMode'; ...
+    'rl_sample_time_s', 'RLSampleTime'};
+
+nv = {};
+for idx = 1:size(fieldMap, 1)
+    panelField = fieldMap{idx, 1};
+    argName = fieldMap{idx, 2};
+    if isfield(panel, panelField)
+        nv(end+1:end+2) = {argName, panel.(panelField)};
+    end
+end
+end

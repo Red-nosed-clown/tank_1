@@ -35,6 +35,7 @@ addPath(proj, paths.project);
 addPath(proj, paths.scripts.run);
 addPath(proj, paths.scripts.init);
 addPath(proj, paths.scripts.scenarios);
+addPath(proj, paths.scripts.rl);
 addPath(proj, paths.data.imported);
 addStartupFile(proj, fullfile(paths.project, 'tank1_project_startup.m'));
 
@@ -50,37 +51,29 @@ shortcut = addShortcut(proj, paths.files.mainModel);
 shortcut.Group = 'Start Here';
 shortcut.Name = '03 Main Model';
 
-shortcut = addShortcut(proj, paths.files.reducedOrderModel);
-shortcut.Group = 'Start Here';
-shortcut.Name = '04 Reduced-Order Model';
-
-shortcut = addShortcut(proj, fullfile(paths.scripts.run, 'run_tank1_visual_example.m'));
+shortcut = addShortcut(proj, fullfile(paths.scripts.run, 'run_tank1_visual_belt_contact_work.m'));
 shortcut.Group = 'Run';
-shortcut.Name = '01 Run Visual Model';
+shortcut.Name = '01 Run Belt Contact Model';
 
-shortcut = addShortcut(proj, fullfile(paths.scripts.run, 'run_tank1_reduced_order_example.m'));
+shortcut = addShortcut(proj, fullfile(paths.scripts.run, 'open_tank1_visual_brake_scene_panel.m'));
 shortcut.Group = 'Run';
-shortcut.Name = '02 Run Reduced-Order Model';
+shortcut.Name = '02 Open Brake Scene Panel';
 
-shortcut = addShortcut(proj, fullfile(paths.scripts.run, 'open_tank1_reduced_order_panel.m'));
-shortcut.Group = 'Run';
-shortcut.Name = '03 Open Reduced-Order Panel';
-
-shortcut = addShortcut(proj, fullfile(paths.scripts.run, 'run_tank1_brake_scene_demo.m'));
-shortcut.Group = 'Run';
-shortcut.Name = '04 Run Brake Scene Demo';
-
-shortcut = addShortcut(proj, fullfile(paths.scripts.init, 'tank1_visual_example_init.m'));
+shortcut = addShortcut(proj, fullfile(paths.scripts.init, 'tank1_visual_belt_contact_work_init.m'));
 shortcut.Group = 'Core Scripts';
-shortcut.Name = '01 Init Visual Model';
-
-shortcut = addShortcut(proj, fullfile(paths.scripts.init, 'tank1_reduced_order_example_init.m'));
-shortcut.Group = 'Core Scripts';
-shortcut.Name = '02 Init Reduced-Order Model';
+shortcut.Name = '01 Init Current Model';
 
 shortcut = addShortcut(proj, fullfile(paths.scripts.scenarios, 'get_tank1_visual_scene.m'));
 shortcut.Group = 'Core Scripts';
-shortcut.Name = '03 Ground Definition';
+shortcut.Name = '02 Scene Presets';
+
+shortcut = addShortcut(proj, fullfile(paths.scripts.rl, 'train_tank1_td3_brake_controller.m'));
+shortcut.Group = 'RL Control';
+shortcut.Name = '01 Train TD3 Brake Controller';
+
+shortcut = addShortcut(proj, fullfile(paths.scripts.rl, 'evaluate_tank1_brake_strategies.m'));
+shortcut.Group = 'RL Control';
+shortcut.Name = '02 Evaluate Brake Strategies';
 
 shortcut = addShortcut(proj, paths.files.importData);
 shortcut.Group = 'Reference Data';
