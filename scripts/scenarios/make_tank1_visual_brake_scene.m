@@ -97,15 +97,18 @@ if brakeLevel <= 0.0
     return;
 end
 
-if stopTime >= 6.0
-    releaseTime = min(stopTime - 0.6, 8.0);
-    scene.command_t = [0 0.8 2.0 3.8 5.8 releaseTime stopTime];
+brakeRampTime = min(0.2, 0.10 * stopTime);
+if brakeRampTime >= stopTime
+    scene.command_t = [0 stopTime];
+    scene.throttle_cmd = [0 0];
+    scene.steer_cmd = [0 steerLevel];
+    scene.brake_cmd = [0 brakeLevel];
 else
-    scene.command_t = linspace(0, stopTime, 7);
+    scene.command_t = [0 brakeRampTime stopTime];
+    scene.throttle_cmd = [0 0 0];
+    scene.steer_cmd = [0 steerLevel steerLevel];
+    scene.brake_cmd = [0 brakeLevel brakeLevel];
 end
-scene.throttle_cmd = [0 0.35 * throttleLevel throttleLevel throttleLevel 0.0 0.0 0.0];
-scene.steer_cmd = [0 0 0 steerLevel steerLevel 0 0];
-scene.brake_cmd = [0 0 0 0 brakeLevel brakeLevel 0.20 * brakeLevel];
 end
 
 function nv = local_panel_to_name_value(panel)
