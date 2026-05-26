@@ -17,6 +17,7 @@ addParameter(p, 'SurfaceMuRight', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'LongitudinalGradeDeg', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'LateralGradeDeg', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'BrakeLevel', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'BrakeStartTime', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'ThrottleLevel', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'SteerLevel', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'DiffBrakeBias', NaN, @local_is_scalar_or_nan);
@@ -38,6 +39,7 @@ scene = local_apply_if_finite(scene, 'surface_mu_right', opts.SurfaceMuRight);
 scene = local_apply_if_finite(scene, 'grade_longitudinal_deg', opts.LongitudinalGradeDeg);
 scene = local_apply_if_finite(scene, 'grade_lateral_deg', opts.LateralGradeDeg);
 scene = local_apply_if_finite(scene, 'target_brake_level', opts.BrakeLevel);
+scene = local_apply_if_finite(scene, 'brake_start_time_s', opts.BrakeStartTime);
 scene = local_apply_if_finite(scene, 'target_throttle_level', opts.ThrottleLevel);
 scene = local_apply_if_finite(scene, 'target_steer_level', opts.SteerLevel);
 scene = local_apply_if_finite(scene, 'diff_brake_bias', opts.DiffBrakeBias);
@@ -72,6 +74,7 @@ scene.t_stop = stopTime;
 throttleLevel = max(0.0, double(scene.target_throttle_level));
 brakeLevel = max(0.0, double(scene.target_brake_level));
 steerLevel = double(scene.target_steer_level);
+brakeStartTime = min(stopTime, max(0.0, double(scene.brake_start_time_s)));
 
 if throttleLevel <= 0.0 && brakeLevel <= 0.0 && abs(steerLevel) <= 0.0
     scene.command_t = [0 stopTime];
@@ -97,17 +100,22 @@ if brakeLevel <= 0.0
     return;
 end
 
-brakeRampTime = min(0.2, 0.10 * stopTime);
-if brakeRampTime >= stopTime
-    scene.command_t = [0 stopTime];
-    scene.throttle_cmd = [0 0];
-    scene.steer_cmd = [0 steerLevel];
-    scene.brake_cmd = [0 brakeLevel];
-else
-    scene.command_t = [0 brakeRampTime stopTime];
+brakeRampEndTime = min(stopTime, brakeStartTime + min(0.2, 0.10 * stopTime));
+if brakeStartTime <= 0.0
+    scene.command_t = [0 brakeRampEndTime stopTime];
     scene.throttle_cmd = [0 0 0];
-    scene.steer_cmd = [0 steerLevel steerLevel];
+    scene.steer_cmd = [steerLevel steerLevel steerLevel];
     scene.brake_cmd = [0 brakeLevel brakeLevel];
+elseif brakeRampEndTime >= stopTime
+    scene.command_t = [0 brakeStartTime stopTime];
+    scene.throttle_cmd = [throttleLevel 0 0];
+    scene.steer_cmd = [steerLevel steerLevel steerLevel];
+    scene.brake_cmd = [0 0 brakeLevel];
+else
+    scene.command_t = [0 brakeStartTime brakeRampEndTime stopTime];
+    scene.throttle_cmd = [throttleLevel 0 0 0];
+    scene.steer_cmd = [steerLevel steerLevel steerLevel steerLevel];
+    scene.brake_cmd = [0 0 brakeLevel brakeLevel];
 end
 end
 
@@ -118,6 +126,7 @@ fieldMap = { ...
     'longitudinal_grade_deg', 'LongitudinalGradeDeg'; ...
     'lateral_grade_deg', 'LateralGradeDeg'; ...
     'brake_level', 'BrakeLevel'; ...
+    'brake_start_time_s', 'BrakeStartTime'; ...
     'throttle_level', 'ThrottleLevel'; ...
     'steer_level', 'SteerLevel'; ...
     'diff_brake_bias', 'DiffBrakeBias'; ...

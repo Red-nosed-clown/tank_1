@@ -57,7 +57,7 @@ classdef Tank1VisualBrakeSceneApp < handle
         function createComponents(app)
             app.UIFigure = uifigure( ...
                 'Name', 'tank1 Visual Brake Scene', ...
-                'Position', [100 100 680 780]);
+                'Position', [100 100 700 820]);
 
             app.Grid = uigridlayout(app.UIFigure, [4 1]);
             app.Grid.RowHeight = {'fit', '1x', 'fit', 'fit'};
@@ -75,10 +75,10 @@ classdef Tank1VisualBrakeSceneApp < handle
                 'ValueChangedFcn', @(src, ~) loadPreset(app, src.Value));
             app.PresetDropDown.Layout.Column = 2;
 
-            fieldsGrid = uigridlayout(app.Grid, [16 2]);
+            fieldsGrid = uigridlayout(app.Grid, [17 2]);
             fieldsGrid.Layout.Row = 2;
             fieldsGrid.ColumnWidth = {'1x', 120};
-            fieldsGrid.RowHeight = repmat({'fit'}, 1, 16);
+            fieldsGrid.RowHeight = repmat({'fit'}, 1, 17);
             fieldsGrid.RowSpacing = 4;
 
             addNumericField(app, fieldsGrid, 1, 'surface_mu_left', 'Surface mu left（左侧路面附着系数）');
@@ -86,17 +86,18 @@ classdef Tank1VisualBrakeSceneApp < handle
             addNumericField(app, fieldsGrid, 3, 'longitudinal_grade_deg', 'Longitudinal grade deg（纵向坡度，度）');
             addNumericField(app, fieldsGrid, 4, 'lateral_grade_deg', 'Lateral grade deg（横向坡度，度）');
             addNumericField(app, fieldsGrid, 5, 'brake_level', 'Brake level（制动强度，0到1）');
-            addNumericField(app, fieldsGrid, 6, 'throttle_level', 'Throttle level（油门强度，0到1）');
-            addNumericField(app, fieldsGrid, 7, 'steer_level', 'Steer / diff level（转向/差速指令，-1到1）');
-            addNumericField(app, fieldsGrid, 8, 'diff_brake_bias', 'Diff brake bias（左右差速制动偏置，-1到1）');
-            addNumericField(app, fieldsGrid, 9, 'road_step_height_m', 'Road step height m（对接台阶高度，米）');
-            addNumericField(app, fieldsGrid, 10, 'joint_bump_height_m', 'Joint bump height m（接缝凸起高度，米）');
-            addNumericField(app, fieldsGrid, 11, 'base_rough_amp_m', 'Base roughness amp m（基础不平度幅值，米）');
-            addNumericField(app, fieldsGrid, 12, 'stop_time_s', 'Stop time s（仿真停止时间，秒）');
-            addNumericField(app, fieldsGrid, 13, 'max_drive_torque_n_m', 'Max drive torque N*m（单侧最大驱动扭矩，牛米）');
-            addNumericField(app, fieldsGrid, 14, 'max_brake_torque_n_m', 'Max brake torque N*m（单侧最大制动扭矩，牛米）');
-            addNumericField(app, fieldsGrid, 15, 'initial_speed_mps', 'Initial speed m/s（RL初始车速，米每秒）');
-            addNumericField(app, fieldsGrid, 16, 'rl_sample_time_s', 'RL sample time s（RL采样时间，秒）');
+            addNumericField(app, fieldsGrid, 6, 'brake_start_time_s', 'Brake start time s（制动开始介入时间，秒）');
+            addNumericField(app, fieldsGrid, 7, 'throttle_level', 'Throttle level（油门强度，0到1）');
+            addNumericField(app, fieldsGrid, 8, 'steer_level', 'Steer / diff level（转向/差速指令，-1到1）');
+            addNumericField(app, fieldsGrid, 9, 'diff_brake_bias', 'Diff brake bias（左右差速制动偏置，-1到1）');
+            addNumericField(app, fieldsGrid, 10, 'road_step_height_m', 'Road step height m（对接台阶高度，米）');
+            addNumericField(app, fieldsGrid, 11, 'joint_bump_height_m', 'Joint bump height m（接缝凸起高度，米）');
+            addNumericField(app, fieldsGrid, 12, 'base_rough_amp_m', 'Base roughness amp m（基础不平度幅值，米）');
+            addNumericField(app, fieldsGrid, 13, 'stop_time_s', 'Stop time s（仿真停止时间，秒）');
+            addNumericField(app, fieldsGrid, 14, 'max_drive_torque_n_m', 'Max drive torque N*m（单侧最大驱动扭矩，牛米）');
+            addNumericField(app, fieldsGrid, 15, 'max_brake_torque_n_m', 'Max brake torque N*m（单侧最大制动扭矩，牛米）');
+            addNumericField(app, fieldsGrid, 16, 'initial_speed_mps', 'Initial speed m/s（RL初始车速，米每秒）');
+            addNumericField(app, fieldsGrid, 17, 'rl_sample_time_s', 'RL sample time s（RL采样时间，秒）');
 
             buttonGrid = uigridlayout(app.Grid, [1 3]);
             buttonGrid.Layout.Row = 3;
@@ -135,6 +136,7 @@ classdef Tank1VisualBrakeSceneApp < handle
             app.Fields.longitudinal_grade_deg.Value = scene.grade_longitudinal_deg;
             app.Fields.lateral_grade_deg.Value = scene.grade_lateral_deg;
             app.Fields.brake_level.Value = scene.target_brake_level;
+            app.Fields.brake_start_time_s.Value = scene.brake_start_time_s;
             app.Fields.throttle_level.Value = scene.target_throttle_level;
             app.Fields.steer_level.Value = scene.target_steer_level;
             app.Fields.diff_brake_bias.Value = scene.diff_brake_bias;
@@ -184,6 +186,7 @@ classdef Tank1VisualBrakeSceneApp < handle
                 'LongitudinalGradeDeg', app.Fields.longitudinal_grade_deg.Value, ...
                 'LateralGradeDeg', app.Fields.lateral_grade_deg.Value, ...
                 'BrakeLevel', app.Fields.brake_level.Value, ...
+                'BrakeStartTime', app.Fields.brake_start_time_s.Value, ...
                 'ThrottleLevel', app.Fields.throttle_level.Value, ...
                 'SteerLevel', app.Fields.steer_level.Value, ...
                 'DiffBrakeBias', app.Fields.diff_brake_bias.Value, ...
