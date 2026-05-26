@@ -81,6 +81,22 @@ if throttleLevel <= 0.0 && brakeLevel <= 0.0 && abs(steerLevel) <= 0.0
     return;
 end
 
+if brakeLevel <= 0.0
+    rampTime = min(0.8, 0.25 * stopTime);
+    if rampTime >= stopTime
+        scene.command_t = [0 stopTime];
+        scene.throttle_cmd = [0 throttleLevel];
+        scene.steer_cmd = [0 steerLevel];
+        scene.brake_cmd = [0 0];
+    else
+        scene.command_t = [0 rampTime stopTime];
+        scene.throttle_cmd = [0 throttleLevel throttleLevel];
+        scene.steer_cmd = [0 steerLevel steerLevel];
+        scene.brake_cmd = [0 0 0];
+    end
+    return;
+end
+
 if stopTime >= 6.0
     releaseTime = min(stopTime - 0.6, 8.0);
     scene.command_t = [0 0.8 2.0 3.8 5.8 releaseTime stopTime];
