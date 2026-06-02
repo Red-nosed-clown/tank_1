@@ -1,5 +1,6 @@
 function tank1_visual_belt_contact_work_init(~)
 %TANK1_VISUAL_BELT_CONTACT_WORK_INIT Initialize the current belt contact model.
+% 中文说明：主初始化脚本，生成 tank1Visual、道路、驱动、接触点云和 RL 参数。
 
 scriptDir = fileparts(mfilename('fullpath'));
 projectDir = fileparts(fileparts(scriptDir));
@@ -100,9 +101,9 @@ params.suspension = struct( ...
     'travel_limit_m', 0.08);
 
 % Imported geometry uses world y as vertical and world z as lateral.
-% Root support remains a fallback path during model bring-up. The default
-% scale can be weakened over time, and can also be overridden from the
-% base workspace for tuning and debug.
+% Root support is disabled by default. Keep the scale override only as a
+% temporary diagnostic path; production six-DOF behavior must be carried by
+% contact forces.
 params.root_support_base = struct( ...
     'vertical_k_npm', 3.0e5, ...
     'vertical_c_npspm', 5.0e4, ...
@@ -112,9 +113,9 @@ params.root_support_base = struct( ...
     'angular_c_nmp_per_radps', 8.0e2);
 
 params.root_support_scale = local_resolve_root_support_scale(struct( ...
-    'vertical', 0.95, ...
-    'lateral', 0.95, ...
-    'angular', 0.85));
+    'vertical', 0.0, ...
+    'lateral', 0.0, ...
+    'angular', 0.0));
 
 params.root_support = struct( ...
     'vertical_k_npm', params.root_support_base.vertical_k_npm * params.root_support_scale.vertical, ...
@@ -188,7 +189,13 @@ end
 
 function drive = build_tank1_visual_drive(scene)
 drive = struct();
-drive.max_side_drive_torque_n_m = max(0.0, double(scene.max_side_drive_torque_n_m));
+driveTorqueCapNm = double(local_scene_field(scene, 'manual_drive_torque_cap_n_m', 500.0));
+driveTorqueCapNm = max(1.0, driveTorqueCapNm);
+drive.max_side_drive_torque_n_m = min( ...
+    max(0.0, double(scene.max_side_drive_torque_n_m)), ...
+    driveTorqueCapNm);
+drive.requested_max_side_drive_torque_n_m = max(0.0, double(scene.max_side_drive_torque_n_m));
+drive.manual_drive_torque_cap_n_m = driveTorqueCapNm;
 drive.max_side_brake_torque_n_m = max(0.0, double(scene.max_side_brake_torque_n_m));
 end
 
@@ -212,7 +219,9 @@ directionSign = local_unit_sign(scene.travel_direction_sign);
 rearMarginM = max(0.0, scene.rear_margin);
 gridStepM = max(0.02, scene.road_grid_step_m);
 roadLengthM = max(1.0, scene.road_length);
-longitudinalGrade = tan(deg2rad(double(scene.grade_longitudinal_deg)));
+terrainStyle = lower(string(local_scene_field(scene, 'terrain_style', "profile_grid")));
+geometryLongitudinalGradeDeg = double(scene.grade_longitudinal_deg);
+longitudinalGrade = tan(deg2rad(geometryLongitudinalGradeDeg));
 lateralGrade = tan(deg2rad(double(scene.grade_lateral_deg)));
 anchorStationM = directionSign * mean(params.wheel_x_positions_m(:));
 anchorLateralM = -mean(params.wheel_z_positions_m(:));
@@ -247,7 +256,6 @@ baseMarginM = 0.80;
 gridYVectorM = anchorLateralM + [-roadHalfWidthM, roadHalfWidthM];
 surfaceZM = zProfileM(:) + (gridYVectorM(:).' - anchorLateralM) * lateralGrade;
 
-terrainStyle = lower(string(local_scene_field(scene, 'terrain_style', "profile_grid")));
 if terrainStyle == "tracked_vehicle_hills"
     [xGridM, gridYVectorM, surfaceZM, roadHalfWidthM] = ...
         build_tracked_vehicle_hills_surface(scene, params, anchorStationM, anchorLateralM);
@@ -283,6 +291,8 @@ road.contact_static_mu = [ ...
     road.surface_mu_right * ones(1, 5)];
 road.contact_dynamic_mu = 0.85 * road.contact_static_mu;
 road.grade_longitudinal_deg = double(scene.grade_longitudinal_deg);
+road.geometry_grade_longitudinal_deg = geometryLongitudinalGradeDeg;
+road.gravity_grade_longitudinal_deg = 0.0;
 road.grade_lateral_deg = double(scene.grade_lateral_deg);
 road.anchor_station_m = anchorStationM;
 road.anchor_lateral_m = anchorLateralM;
@@ -290,8 +300,10 @@ road.terrain_style = terrainStyle;
 road.initial_body_rotation_xyz_deg = [ ...
     road.grade_lateral_deg, ...
     0.0, ...
-    double(scene.travel_direction_sign) * road.grade_longitudinal_deg];
-road.visual = build_road_visual(scene, road.surface_x_m, road.surface_y_m, road.surface_z_m, roadHalfWidthM);
+    double(scene.travel_direction_sign) * road.geometry_grade_longitudinal_deg];
+visualScene = scene;
+visualScene.grade_longitudinal_deg = geometryLongitudinalGradeDeg;
+road.visual = build_road_visual(visualScene, road.surface_x_m, road.surface_y_m, road.surface_z_m, roadHalfWidthM);
 minRoadHeightM = min(road.grid_z_m(:));
 road.base_dimensions_m = [ ...
     (max(xGridM) - min(xGridM)) + baseMarginM, ...
@@ -389,21 +401,7 @@ zGridM = terrainZM + ...
 end
 
 function terrain = local_load_tracked_vehicle_hills(xCount, yCount)
-trackedRoot = 'D:\MATLAB\anzhuang\bin\simscape-Tracked-Vehicles-Simscape-25.2.1.6';
-surfaceScriptDir = fullfile(trackedRoot, 'Workflows', 'Surface', 'Scripts_Data');
-surfaceDataDir = fullfile(trackedRoot, 'Workflows', 'Surface');
-if exist(surfaceScriptDir, 'dir') == 7
-    addpath(surfaceScriptDir);
-end
-if exist(surfaceDataDir, 'dir') == 7
-    addpath(surfaceDataDir);
-end
-
-if exist('stl_to_gridsurface', 'file') == 2 && exist(fullfile(surfaceDataDir, 'hills_terrain.stl'), 'file') == 2
-    terrain = stl_to_gridsurface('hills_terrain.stl', xCount, yCount, 'n');
-    return;
-end
-
+% 使用项目内程序化 hills 地形，避免依赖外部示例 STL 和工具函数。
 xg = linspace(0.0, 80.0, xCount);
 yg = linspace(0.0, 60.0, yCount);
 [xMesh, yMesh] = ndgrid(xg, yg);
@@ -455,9 +453,9 @@ visual.contact_grid_z_m = zGridM;
 markerCount = 12;
 markerXGridM = linspace(min(xGridM) + 1.0, max(xGridM) - 1.0, markerCount);
 markerYGridM = roadCenterYM * ones(size(markerXGridM));
-markerZGridM = interp2(yGridM, xGridM, zGridM, markerYGridM, markerXGridM, 'linear') + 0.018;
+markerZGridM = interp2(yGridM, xGridM, zGridM, markerYGridM, markerXGridM, 'linear') - 0.002;
 visual.motion_marker_offsets_m = [markerXGridM(:), markerYGridM(:), markerZGridM(:)];
-visual.motion_marker_dimensions_m = [0.10, max(yGridM) - min(yGridM), 0.012];
+visual.motion_marker_dimensions_m = [0.06, max(yGridM) - min(yGridM), 0.004];
 visual.motion_marker_color = [0.92 0.86 0.18];
 visual.motion_marker_opacity = 0.95;
 visual.left_grid_x_m = xGridM;
@@ -548,8 +546,10 @@ end
 function pointCloudM = build_wheel_contact_point_cloud(wheelRadiusM)
 theta = linspace(0.0, 2.0 * pi, 17);
 theta(end) = [];
+% Keep the contact proxy concentric with the wheel revolute axis. Any height
+% correction belongs in the contact frame/initial datum, not in this cloud.
 pointCloudM = [ ...
+    zeros(numel(theta), 1), ...
     wheelRadiusM * cos(theta(:)), ...
-    wheelRadiusM * sin(theta(:)), ...
-    zeros(numel(theta), 1)];
+    wheelRadiusM * sin(theta(:))];
 end

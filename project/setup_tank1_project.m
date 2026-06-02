@@ -1,5 +1,6 @@
 function proj = setup_tank1_project()
-%SETUP_TANK1_PROJECT Create or refresh the MATLAB Project metadata.
+%SETUP_TANK1_PROJECT 重新生成交付用 MATLAB Project 元数据。
+% 该脚本不是运行入口，只用于清理/刷新 .prj 的路径、启动文件和快捷方式。
 
 scriptDir = fileparts(mfilename('fullpath'));
 projectDir = fileparts(scriptDir);
@@ -7,7 +8,8 @@ projectName = 'Tank1_Brake_Platform';
 projectFile = fullfile(projectDir, [projectName '.prj']);
 resourcesDir = fullfile(projectDir, 'resources');
 
-addpath(scriptDir);
+cd(projectDir);
+addpath(scriptDir, '-begin');
 paths = tank1_project_paths(projectDir);
 
 current = currentProjectSafe();
@@ -70,10 +72,6 @@ shortcut.Name = '02 Scene Presets';
 shortcut = addShortcut(proj, fullfile(paths.scripts.rl, 'train_tank1_td3_brake_controller.m'));
 shortcut.Group = 'RL Control';
 shortcut.Name = '01 Train TD3 Brake Controller';
-
-shortcut = addShortcut(proj, fullfile(paths.scripts.rl, 'evaluate_tank1_brake_strategies.m'));
-shortcut.Group = 'RL Control';
-shortcut.Name = '02 Evaluate Brake Strategies';
 
 shortcut = addShortcut(proj, paths.files.importData);
 shortcut.Group = 'Reference Data';

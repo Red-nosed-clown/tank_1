@@ -1,6 +1,8 @@
+% 项目启动脚本：双击 Tank1_Brake_Platform.prj 后自动加载路径并打开 Panel。
 scriptDir = fileparts(mfilename('fullpath'));
 projectDir = fileparts(scriptDir);
-addpath(scriptDir);
+cd(projectDir);
+addpath(scriptDir, '-begin');
 tank1_add_project_paths(projectDir);
 
 fprintf('\n');
@@ -21,4 +23,17 @@ fprintf('  - models/\n');
 fprintf('  - data/\n');
 fprintf('\n');
 
-fprintf('Project startup does not auto-run simulation. Use run_tank1_visual_belt_contact_work() when ready.\n');
+if usejava('desktop')
+    try
+        tank1BrakeSceneApp = open_tank1_visual_brake_scene_panel();
+        assignin('base', 'tank1BrakeSceneApp', tank1BrakeSceneApp);
+        fprintf('Brake scene panel opened. Use Apply, Run, or Open Model from the panel.\n');
+    catch ME
+        warning('tank1:ProjectStartupPanelFailed', ...
+            'Project loaded, but the brake scene panel did not open: %s', ME.message);
+        fprintf('You can retry manually with: open_tank1_visual_brake_scene_panel()\n');
+    end
+else
+    fprintf('MATLAB desktop is not available, so the panel was not opened automatically.\n');
+    fprintf('Use open_tank1_visual_brake_scene_panel() in desktop MATLAB.\n');
+end

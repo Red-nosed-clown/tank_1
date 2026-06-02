@@ -24,7 +24,6 @@ apply_tank1_visual_brake_scene
         │
         ├─ make_tank1_visual_brake_scene
         ├─ tank1_visual_belt_contact_work_init
-        ├─ tank1_belt_param_load_custom
         └─ tank1_prepare_visual_belt_contact_work_model
         │
         ▼
@@ -45,14 +44,14 @@ tank1_create_rl_env
         └─ tank1_create_td3_agent
         │
         ▼
-train_tank1_td3_brake_controller / evaluate_tank1_brake_strategies
+train_tank1_td3_brake_controller
 ```
 
 ## Directory Map
 
 - `models/main/` - current Simulink model.
 - `scripts/run/` - run entry, panel, scene application, and external input helpers.
-- `scripts/rl/` - RL controller installation, TD3 agent/env creation, training, evaluation, metrics, and reports.
+- `scripts/rl/` - RL controller installation, TD3 agent/env creation, and TD3 training.
 - `scripts/init/` - geometry, belt, road, and workspace initialization.
 - `scripts/scenarios/` - braking scene presets and runtime overrides.
 - `data/imported/` - CAD import data used by initialization.
@@ -69,7 +68,15 @@ tank1Visual.road.surface_y_m
 tank1Visual.road.surface_z_m
 ```
 
+`surface_z_m` is the local `Grid Surface` height field. In the current z-up contact setup, gravity points along world `-Z` and the road surface normal must resolve to world `+Z`.
+
 `RoadVisualization` is only for visual layers such as split-mu coloring, docking-road markers, and reference stripes.
+
+Contact bring-up metrics use normal force, penetration depth, body `Pz/Vz`, and visual lower-tire contact closure. Old `Py/Vy` vertical assumptions no longer apply to the current z-up contact setup.
+
+The left and right wheel axes are mirrored. Manual forward throttle currently emits same-sign negative left/right commands; the physical torque distribution is inverted relative to the earlier bring-up setup and keeps the right-side mirror, so forward motion logs look like `[-300 -300 60 -60]`.
+
+The wheel contact proxy point cloud is concentric with the wheel axis. Tire height alignment must be handled by contact frames or initial body pose, not by offsetting the point-cloud center.
 
 ## Control Contract
 

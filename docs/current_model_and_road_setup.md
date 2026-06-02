@@ -32,7 +32,7 @@ tank1_visual_belt_contact_work.slx
 │     │  ├─ RoadSurface        # 真实 Grid Surface 接触地面
 │     │  └─ RoadVisualization  # 视觉辅助层
 │     ├─ wheel / belt assemblies
-│     └─ DriveTorqueDistribution
+│     └─ WheelTorqueDistribution
 ├─ DriveAndCommand            # 固定制动/人工输入基线
 ├─ RLBrakeController          # TD3 观测、奖励、终止与制动力输出
 ├─ ManualRLSwitchL/R          # Manual 与 RL 制动力通道切换
@@ -57,6 +57,8 @@ tank1Visual.road.surface_y_m
 tank1Visual.road.surface_z_m
 ```
 
+这里的 `surface_z_m` 是 `Grid Surface` 块局部坐标中的高度数据。经过 `RoadSurfaceFrame` 和 `GroundInterfaceFrame` 后，当前接触法向应与世界 `+Z` 对齐，重力应沿世界 `-Z`。
+
 兼容旧逻辑的别名仍然保留：
 
 ```matlab
@@ -66,6 +68,37 @@ tank1Visual.road.grid_z_m
 ```
 
 `RoadVisualization` 只用于视觉显示，例如左右附着颜色层、对接区域、参考条纹等，不应作为第二套物理地面理解。
+
+当前主判据不是 CAD 可视坐标名，而是“重力方向、地面法向、6DOF 日志轴”三者必须一致。`SimulationEnvironment/Mechanism Configuration` 的重力当前为：
+
+```matlab
+[0 0 -tank1Visual.params.gravity]
+```
+
+因此车辆不再依赖根部垂向支撑。`Body6DOFJoint` 的初始目标仅用于设置装配位姿，不作为运动约束。当前接触支撑诊断主要看接触法向力、穿透量、车体 `Pz/Vz` 趋势和轮式接触点是否在轮胎下顶点闭合。
+
+接触承载当前处于标定阶段，默认短仿真参数为：
+
+```matlab
+contact_body_vertical_equilibrium_y_m = -0.160
+contact_normal_stiffness = 5.0e4
+contact_normal_damping = 8.0e3
+contact_normal_transition_region_width = 5.0e-3
+```
+
+`GroundModel` 中 10 个 `Spatial Contact Force` 块已经输出接触诊断量：
+
+```matlab
+tank1ContactNormalForce
+tank1ContactPenetrationDepth
+tank1ContactSupportMetrics
+```
+
+长时间直线和坡道仿真前，应先运行 1-2 秒短仿真确认垂向接触稳定。判断标准应以接触法向力、穿透量、车体是否沿 `Z` 穿地，以及轮式接触点是否在轮胎下顶点闭合为准，而不是只看视觉上轮子是否贴地。
+
+左右驱动轮轴是镜像装配。当前手动前进油门在控制层输出左右同号负扭矩；进入物理轮轴前，左右物理分配相对早期版本整体取反，并保留右侧镜像。因此直线前进时，日志中应看到类似 `[-300 -300 60 -60]`：前两个是左右控制命令，后两个是左右每轮物理扭矩。
+
+可视接触对齐方面，轮胎接触代理点云必须与车轮转动轴同轴；当前点云为绕局部车轮轴的一圈，不再加入高度偏置。贴地高度应通过接触帧或初始车身高度调整，不能通过偏移点云圆心解决。
 
 ## 4. 场景系统
 
@@ -110,6 +143,11 @@ scripts/run/open_tank1_visual_brake_scene_panel.m
 'BrakeLevel'
 'ThrottleLevel'
 'SteerLevel'
+'ContactBodyVerticalY'
+'ContactBodyVerticalZ'
+'ContactNormalStiffness'
+'ContactNormalDamping'
+'ContactNormalTransitionWidth'
 ```
 
 ## 5. 初始化脚本
@@ -155,12 +193,6 @@ scripts/rl/tank1_create_td3_agent.m
 
 ```matlab
 scripts/rl/train_tank1_td3_brake_controller.m
-```
-
-评估入口：
-
-```matlab
-scripts/rl/evaluate_tank1_brake_strategies.m
 ```
 
 RL 模式下的控制逻辑：
@@ -257,36 +289,19 @@ result = train_tank1_td3_brake_controller( ...
 agent = result.agent;
 agent.UseExplorationPolicy = false;
 simOut = sim(env, agent);
-metrics = tank1_rl_metrics(simOut)
 ```
 
 ## 9. 结果和指标
 
-策略对比：
+当前精简交付版不再保留独立评估/报表脚本。训练结果主要从 `train_tank1_td3_brake_controller` 返回的 `result`、训练进度窗口、模型 `logsout` 和工作区中的仿真输出读取。
 
-```matlab
-results = evaluate_tank1_brake_strategies( ...
-    'Scenes',["Brake_HighMu_Flat","Brake_LowMu_Flat","Brake_SplitMu"], ...
-    'InitialSpeedMps',8, ...
-    'StopTime',6, ...
-    'Agent',agent, ...
-    'Plot',true);
-```
-
-运行后生成：
-
-```matlab
-tank1BrakeStrategyResults
-tank1BrakeStrategyTable
-```
-
-主要指标：
+建议关注的主要指标：
 
 - `StopDistance_m`：制动距离；
 - `MaxYawRate_radps`：最大横摆角速度；
 - `MaxLateralOffset_m`：最大侧偏量；
 - `MeanDecel_mps2`：平均减速度；
-- `torqueRateRms_Nmps`：制动力矩变化率 RMS，单次 `metrics` 结构中可见。
+- 制动力矩变化率：用于判断制动动作是否过于抖动。
 
 ## 10. 已验证状态
 
@@ -297,7 +312,6 @@ tank1BrakeStrategyTable
 - 闭环 TD3 环境可创建；
 - 最小 RL 仿真可运行；
 - 1 episode 训练烟测通过；
-- 固定制动与 TD3 策略单工况对比可生成指标；
 - 新增和修改的 MATLAB 脚本通过 Code Analyzer 静态检查。
 
 ## 11. 当前注意事项

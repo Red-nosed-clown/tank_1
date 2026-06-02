@@ -1,5 +1,6 @@
 function [obsInfo, actInfo] = tank1_rl_specs(tank1Visual)
 %TANK1_RL_SPECS Return observation and action specs for brake control.
+% 中文说明：定义 ObservationRewardDone 输出和 TD3 制动动作的维度/范围。
 
 if nargin < 1 || isempty(tank1Visual)
     if evalin('base', 'exist(''tank1Visual'', ''var'')') == 1
@@ -23,4 +24,3 @@ actInfo = rlNumericSpec([2 1], ...
 actInfo.Name = "leftRightBrakeTorqueNm";
 actInfo.Description = "left and right braking torque commands in N*m";
 end
-

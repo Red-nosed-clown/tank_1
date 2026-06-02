@@ -1,6 +1,6 @@
 function agent = tank1_create_td3_agent(tank1Visual, varargin)
 %TANK1_CREATE_TD3_AGENT Create a TD3 agent for left/right brake torque.
-
+% 中文说明：创建左右制动扭矩 TD3 智能体及其观测/动作规格。
 p = inputParser;
 addParameter(p, 'SampleTime', NaN, @(x) isnumeric(x) && isscalar(x));
 addParameter(p, 'NumHiddenUnit', 128, @(x) isnumeric(x) && isscalar(x) && x > 0);
@@ -30,4 +30,3 @@ agentOpts.PolicyUpdateFrequency = 2;
 
 agent = rlTD3Agent(obsInfo, actInfo, initOpts, agentOpts);
 end
-

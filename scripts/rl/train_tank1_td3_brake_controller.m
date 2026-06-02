@@ -1,5 +1,6 @@
 function trainingResult = train_tank1_td3_brake_controller(varargin)
 %TRAIN_TANK1_TD3_BRAKE_CONTROLLER Train TD3 brake control on the main model.
+% 中文说明：TD3 训练入口，供交付用户直接调用。
 
 p = inputParser;
 addParameter(p, 'Scene', "Brake_HighMu_Flat", @(x) ischar(x) || isstring(x) || isstruct(x));
@@ -9,6 +10,7 @@ addParameter(p, 'MaxEpisodes', 2, @(x) isnumeric(x) && isscalar(x) && x > 0);
 addParameter(p, 'MaxStepsPerEpisode', 200, @(x) isnumeric(x) && isscalar(x) && x > 0);
 addParameter(p, 'StopTrainingValue', 200, @(x) isnumeric(x) && isscalar(x));
 addParameter(p, 'UseFastRestart', "on", @(x) ischar(x) || isstring(x));
+addParameter(p, 'InstallController', false, @(x) islogical(x) || isnumeric(x));
 addParameter(p, 'Plots', "training-progress", @(x) ischar(x) || isstring(x));
 addParameter(p, 'Verbose', true, @(x) islogical(x) && isscalar(x));
 parse(p, varargin{:});
@@ -18,7 +20,8 @@ opts = p.Results;
     'Scene', opts.Scene, ...
     'InitialSpeedMps', opts.InitialSpeedMps, ...
     'StopTime', opts.StopTime, ...
-    'UseFastRestart', opts.UseFastRestart);
+    'UseFastRestart', opts.UseFastRestart, ...
+    'InstallController', opts.InstallController);
 
 trainOpts = rlTrainingOptions( ...
     MaxEpisodes=opts.MaxEpisodes, ...

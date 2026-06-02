@@ -1,5 +1,6 @@
 classdef Tank1VisualBrakeSceneApp < handle
     %TANK1VISUALBRAKESCENEAPP UI for visual belt braking scenarios.
+    % 中文说明：交付用 Panel App，负责编辑场景参数、Apply、Run 和打开当前主模型。
 
     properties (Access = private)
         UIFigure matlab.ui.Figure
@@ -202,11 +203,55 @@ classdef Tank1VisualBrakeSceneApp < handle
 
         function openModel(app)
             try
-                args = buildApplyArgs(app);
-                apply_tank1_visual_brake_scene(args{:});
+                modelPath = currentProjectModelPath(app);
+                modelName = char(app.ModelName);
+                if bdIsLoaded(modelName)
+                    loadedPath = get_param(modelName, 'FileName');
+                    if sameFile(app, loadedPath, modelPath)
+                        if strcmp(get_param(modelName, 'Dirty'), 'off')
+                            close_system(modelName, 0);
+                            load_system(modelPath);
+                        end
+                    else
+                        if strcmp(get_param(modelName, 'Dirty'), 'on')
+                            error('tank1:LoadedModelPathMismatch', ...
+                                ['A dirty model named %s is already loaded from a different path:\n%s\n', ...
+                                'The project model is:\n%s\n', ...
+                                'Save or close the loaded model before opening this project model.'], ...
+                                modelName, loadedPath, modelPath);
+                        end
+                        close_system(modelName, 0);
+                        load_system(modelPath);
+                    end
+                else
+                    load_system(modelPath);
+                end
+                open_system(modelName);
+                app.StatusLabel.Text = sprintf('Opened %s', modelName);
             catch ME
                 app.StatusLabel.Text = sprintf('Error: %s', ME.message);
                 uialert(app.UIFigure, ME.message, 'tank1 Visual Brake Scene');
+            end
+        end
+
+        function modelPath = currentProjectModelPath(app)
+            scriptDir = fileparts(mfilename('fullpath'));
+            projectDir = fileparts(fileparts(scriptDir));
+            addpath(fullfile(projectDir, 'project'));
+            paths = tank1_add_project_paths(projectDir);
+            modelPath = fullfile(paths.models.main, [char(app.ModelName) '.slx']);
+            if exist(modelPath, 'file') == 0
+                error('tank1:MissingModel', 'Model not found: %s', modelPath);
+            end
+        end
+
+        function tf = sameFile(~, pathA, pathB)
+            try
+                fileA = char(java.io.File(pathA).getCanonicalPath());
+                fileB = char(java.io.File(pathB).getCanonicalPath());
+                tf = strcmpi(fileA, fileB);
+            catch
+                tf = strcmpi(char(pathA), char(pathB));
             end
         end
     end

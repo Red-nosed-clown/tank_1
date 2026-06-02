@@ -1,5 +1,6 @@
 function simOut = run_tank1_visual_belt_contact_work(varargin)
 %RUN_TANK1_VISUAL_BELT_CONTACT_WORK Run the visual belt contact work model.
+% 中文说明：命令行运行一次 Panel 同源场景，并附加常用后处理结果。
 
 state = apply_tank1_visual_brake_scene(varargin{:});
 
@@ -50,6 +51,31 @@ if any(strcmp(availableVars, 'tank1BodyQuaternion'))
     catch
     end
 end
+
+if any(strcmp(availableVars, 'tank1ContactNormalForce'))
+    try
+        simOut.tank1ContactNormalForceTotal = local_sum_contact_normal_force(simOut.tank1ContactNormalForce);
+        assignin('base', 'tank1ContactNormalForceTotal', simOut.tank1ContactNormalForceTotal);
+    catch
+    end
+end
+
+if any(strcmp(availableVars, 'tank1ContactPenetrationDepth'))
+    try
+        simOut.tank1ContactMaxPenetrationDepth = local_max_contact_penetration(simOut.tank1ContactPenetrationDepth);
+        assignin('base', 'tank1ContactMaxPenetrationDepth', simOut.tank1ContactMaxPenetrationDepth);
+    catch
+    end
+end
+
+if any(strcmp(availableVars, 'tank1ContactNormalForce')) && ...
+        evalin('base', 'exist(''tank1Visual'', ''var'')') == 1
+    try
+        simOut.tank1ContactSupportMetrics = local_contact_support_metrics(simOut);
+        assignin('base', 'tank1ContactSupportMetrics', simOut.tank1ContactSupportMetrics);
+    catch
+    end
+end
 end
 
 function speedStruct = local_pose_to_ground_speed(poseStruct)
@@ -91,4 +117,76 @@ eulerStruct = struct( ...
         'values', [rollRad, pitchRad, yawRad], ...
         'dimensions', 3), ...
     'blockName', 'postprocess/tank1BodyEulerRPY');
+end
+
+function totalStruct = local_sum_contact_normal_force(forceStruct)
+forceValues = double(forceStruct.signals.values);
+if ~ismatrix(forceValues)
+    forceValues = squeeze(forceValues);
+end
+if size(forceValues, 1) ~= numel(forceStruct.time)
+    forceValues = forceValues.';
+end
+totalForce = sum(forceValues, 2, 'omitnan');
+
+totalStruct = struct( ...
+    'time', forceStruct.time, ...
+    'signals', struct( ...
+        'values', totalForce, ...
+        'dimensions', 1), ...
+    'blockName', 'postprocess/tank1ContactNormalForceTotal');
+end
+
+function maxStruct = local_max_contact_penetration(penetrationStruct)
+penetrationValues = double(penetrationStruct.signals.values);
+if ~ismatrix(penetrationValues)
+    penetrationValues = squeeze(penetrationValues);
+end
+if size(penetrationValues, 1) ~= numel(penetrationStruct.time)
+    penetrationValues = penetrationValues.';
+end
+maxPenetration = max(penetrationValues, [], 2, 'omitnan');
+
+maxStruct = struct( ...
+    'time', penetrationStruct.time, ...
+    'signals', struct( ...
+        'values', maxPenetration, ...
+        'dimensions', 1), ...
+    'blockName', 'postprocess/tank1ContactMaxPenetrationDepth');
+end
+
+function metrics = local_contact_support_metrics(simOut)
+tank1Visual = evalin('base', 'tank1Visual');
+forceTotal = double(simOut.tank1ContactNormalForceTotal.signals.values);
+weightN = double(tank1Visual.params.mass) * double(tank1Visual.params.gravity);
+
+metrics = struct();
+metrics.weight_n = weightN;
+metrics.normal_force_total_final_n = forceTotal(end);
+metrics.normal_force_total_max_n = max(forceTotal);
+metrics.support_ratio_final = forceTotal(end) / weightN;
+metrics.support_ratio_max = max(forceTotal) / weightN;
+
+if any(strcmp(simOut.who, 'tank1ContactMaxPenetrationDepth'))
+    penetration = double(simOut.tank1ContactMaxPenetrationDepth.signals.values);
+    metrics.penetration_final_m = penetration(end);
+    metrics.penetration_max_m = max(penetration);
+end
+
+if any(strcmp(simOut.who, 'tank1ContactPose'))
+    pose = double(simOut.tank1ContactPose.signals.values);
+    metrics.pose_vertical_axis = "Py";
+    metrics.py_final_m = pose(end, 2);
+    metrics.py_min_m = min(pose(:, 2));
+    metrics.py_max_m = max(pose(:, 2));
+    metrics.vy_final_mps = pose(end, 5);
+    metrics.vy_min_mps = min(pose(:, 5));
+    metrics.vy_max_mps = max(pose(:, 5));
+    metrics.pz_final_m = pose(end, 3);
+    metrics.pz_min_m = min(pose(:, 3));
+    metrics.pz_max_m = max(pose(:, 3));
+    metrics.vz_final_mps = pose(end, 6);
+    metrics.vz_min_mps = min(pose(:, 6));
+    metrics.vz_max_mps = max(pose(:, 6));
+end
 end

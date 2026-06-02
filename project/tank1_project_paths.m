@@ -1,5 +1,6 @@
 function paths = tank1_project_paths(projectRoot)
 %TANK1_PROJECT_PATHS Return the canonical folder layout for the project.
+% 中文说明：集中定义项目目录、主模型、导入数据等相对路径。
 
 if nargin < 1 || isempty(projectRoot)
     thisFile = mfilename('fullpath');

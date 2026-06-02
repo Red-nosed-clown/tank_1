@@ -1,5 +1,6 @@
 function scene = make_tank1_visual_brake_scene(sceneSelector, varargin)
 %MAKE_TANK1_VISUAL_BRAKE_SCENE Build a visual-model braking scene with overrides.
+% 中文说明：在预设场景基础上应用 Panel/命令行传入的覆盖参数。
 
 if nargin < 1 || isempty(sceneSelector)
     sceneSelector = "Brake_HighMu_Flat";
@@ -28,6 +29,11 @@ addParameter(p, 'StopTime', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'MaxBrakeTorqueNm', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'MaxDriveTorqueNm', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'InitialSpeedMps', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'ContactBodyVerticalY', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'ContactBodyVerticalZ', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'ContactNormalStiffness', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'ContactNormalDamping', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'ContactNormalTransitionWidth', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'ControlMode', "", @(x) ischar(x) || (isstring(x) && isscalar(x)));
 addParameter(p, 'RLSampleTime', NaN, @local_is_scalar_or_nan);
 parse(p, varargin{:});
@@ -50,6 +56,14 @@ scene = local_apply_if_finite(scene, 't_stop', opts.StopTime);
 scene = local_apply_if_finite(scene, 'max_side_brake_torque_n_m', opts.MaxBrakeTorqueNm);
 scene = local_apply_if_finite(scene, 'max_side_drive_torque_n_m', opts.MaxDriveTorqueNm);
 scene = local_apply_if_finite(scene, 'initial_speed_mps', opts.InitialSpeedMps);
+% The model's 6DOF Py coordinate is the vertical contact datum after the
+% imported frame rotations. ContactBodyVerticalZ is accepted as a user-facing
+% z-up alias; the explicit Y override wins if both are supplied.
+scene = local_apply_if_finite(scene, 'contact_body_vertical_equilibrium_y_m', opts.ContactBodyVerticalZ);
+scene = local_apply_if_finite(scene, 'contact_body_vertical_equilibrium_y_m', opts.ContactBodyVerticalY);
+scene = local_apply_if_finite(scene, 'contact_normal_stiffness', opts.ContactNormalStiffness);
+scene = local_apply_if_finite(scene, 'contact_normal_damping', opts.ContactNormalDamping);
+scene = local_apply_if_finite(scene, 'contact_normal_transition_region_width', opts.ContactNormalTransitionWidth);
 scene = local_apply_if_finite(scene, 'rl_sample_time_s', opts.RLSampleTime);
 if strlength(string(opts.ControlMode)) > 0
     scene.control_mode = string(opts.ControlMode);
@@ -85,7 +99,7 @@ if throttleLevel <= 0.0 && brakeLevel <= 0.0 && abs(steerLevel) <= 0.0
 end
 
 if brakeLevel <= 0.0
-    rampTime = min(0.8, 0.25 * stopTime);
+    rampTime = min(0.2, 0.05 * stopTime);
     if rampTime >= stopTime
         scene.command_t = [0 stopTime];
         scene.throttle_cmd = [0 throttleLevel];
@@ -137,6 +151,10 @@ fieldMap = { ...
     'max_brake_torque_n_m', 'MaxBrakeTorqueNm'; ...
     'max_drive_torque_n_m', 'MaxDriveTorqueNm'; ...
     'initial_speed_mps', 'InitialSpeedMps'; ...
+    'contact_body_vertical_equilibrium_y_m', 'ContactBodyVerticalY'; ...
+    'contact_normal_stiffness', 'ContactNormalStiffness'; ...
+    'contact_normal_damping', 'ContactNormalDamping'; ...
+    'contact_normal_transition_region_width', 'ContactNormalTransitionWidth'; ...
     'control_mode', 'ControlMode'; ...
     'rl_sample_time_s', 'RLSampleTime'};
 
