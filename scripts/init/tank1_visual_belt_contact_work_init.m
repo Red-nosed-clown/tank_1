@@ -1,4 +1,4 @@
-function tank1_visual_belt_contact_work_init(~)
+function tank1Visual = tank1_visual_belt_contact_work_init(~)
 %TANK1_VISUAL_BELT_CONTACT_WORK_INIT Initialize the current belt contact model.
 % 中文说明：主初始化脚本，生成 tank1Visual、道路、驱动、接触点云和 RL 参数。
 
@@ -17,6 +17,7 @@ scene = local_resolve_scene();
 drive = build_tank1_visual_drive(scene);
 road = build_tank1_visual_road(scene, params);
 rl = build_tank1_visual_rl(scene, road);
+pid = build_tank1_visual_pid(scene);
 
 tank1Visual = struct();
 tank1Visual.projectDir = projectDir;
@@ -27,6 +28,7 @@ tank1Visual.scene = scene;
 tank1Visual.drive = drive;
 tank1Visual.road = road;
 tank1Visual.rl = rl;
+tank1Visual.pid = pid;
 tank1Visual.wheel_groups = struct( ...
     'left_joint_ids', 1:5, ...
     'right_joint_ids', 6:10, ...
@@ -212,6 +214,38 @@ rl.road_half_width_m = max(0.10, 0.5 * double(scene.road_width));
 rl.surface_mu_left = road.surface_mu_left;
 rl.surface_mu_right = road.surface_mu_right;
 rl.grade_longitudinal_deg = double(scene.grade_longitudinal_deg);
+rl.grade_lateral_deg = double(scene.grade_lateral_deg);
+rl.road_step_height_m = double(scene.dock_step_height_m);
+rl.joint_bump_height_m = double(scene.joint_bump_height_m);
+rl.base_rough_amp_m = double(scene.base_rough_amp_m);
+rl.joint_rough_amp_m = double(scene.joint_rough_amp_m);
+rl.target_steer_level = double(scene.target_steer_level);
+rl.diff_brake_bias = double(scene.diff_brake_bias);
+rl.left_brake_capacity_scale = double(local_scene_field(scene, 'left_brake_capacity_scale', 1.0));
+rl.right_brake_capacity_scale = double(local_scene_field(scene, 'right_brake_capacity_scale', 1.0));
+rl.max_stable_yaw_rate_radps = 1.0;
+rl.max_stable_pitch_rate_radps = 1.5;
+rl.max_stable_roll_rate_radps = 1.5;
+end
+
+function pid = build_tank1_visual_pid(scene)
+pid = struct();
+pid.enabled = double(strcmpi(string(scene.control_mode), "PIDBrake"));
+pid.sample_time_s = max(0.001, double(scene.rl_sample_time_s));
+pid.stop_speed_threshold_mps = max(0.01, double(scene.rl_stop_speed_threshold_mps));
+pid.min_stop_time_s = max(0.0, double(scene.rl_min_stop_time_s));
+pid.target_stop_speed_mps = 0.0;
+pid.kp_speed = 0.28;
+pid.ki_speed = 0.08;
+pid.kd_speed = 0.00;
+pid.kp_yaw = 0.18;
+pid.kp_lateral = 0.16;
+pid.kd_lateral = 0.05;
+pid.target_yaw_rate_radps = 0.55 * double(scene.target_steer_level);
+pid.diff_brake_bias = double(scene.diff_brake_bias);
+pid.max_brake_torque_slew_n_mps = max(1.0, double(scene.max_brake_torque_slew_n_mps));
+pid.left_brake_capacity_scale = double(local_scene_field(scene, 'left_brake_capacity_scale', 1.0));
+pid.right_brake_capacity_scale = double(local_scene_field(scene, 'right_brake_capacity_scale', 1.0));
 end
 
 function road = build_tank1_visual_road(scene, params)

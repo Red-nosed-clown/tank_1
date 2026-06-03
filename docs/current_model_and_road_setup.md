@@ -1,6 +1,6 @@
 # tank1_visual_belt_contact_work 当前模型与道路/控制架构说明
 
-本文档记录当前主模型 `tank1_visual_belt_contact_work.slx` 的阶段状态。当前项目已经从单纯的动力学和场景建模，推进到基于 TD3 的智能制动稳定性控制训练与评估。
+本文档记录当前主模型 `tank1_visual_belt_contact_work.slx` 的实际运行结构。当前项目已经集成可视化 Panel、轮式接触地面、TD3 智能制动控制、PID 基线控制器和 TD3/PID 对比评估。
 
 ## 1. 当前主模型
 
@@ -13,12 +13,21 @@ models/main/tank1_visual_belt_contact_work.slx
 该模型集成：
 
 - 车体与履带/轮系动力学；
-- Simscape Multibody 接触地面；
-- 高附着、低附着、对开、坡道、对接、不平整等制动场景；
-- 普通固定制动输入；
+- Simscape Multibody 轮式接触地面；
+- 高附着、低附着、对开、坡道、对接、台阶、接缝、不平整等制动场景；
+- Panel 场景应用和手动运行；
 - TD3 智能制动控制器；
-- 姿态、速度、制动力矩等输出记录；
+- PID 制动基线控制器；
+- 姿态、速度、制动力矩和接触诊断输出；
 - Multibody 三维可视化。
+
+模型几何文件使用工程相对路径，例如：
+
+```text
+data/geometry/负重轮.STEP_默认_sldprt.STEP
+```
+
+换电脑时保持项目目录结构不变，并从 `.prj` 打开工程即可。
 
 ## 2. 顶层模型结构
 
@@ -26,26 +35,30 @@ models/main/tank1_visual_belt_contact_work.slx
 
 ```text
 tank1_visual_belt_contact_work.slx
+├─ ThrottleCmd / SteerCmd / BrakeCmd
+├─ DriveAndComman
+│  ├─ ManualTorqueLogic
+│  ├─ RLBrakeController
+│  ├─ PIDBrakeController
+│  ├─ ManualRLSwitchL/R
+│  └─ PIDSwitchL/R
 ├─ VehicleDynamicsModel
 │  └─ VehicleRunningGear
 │     ├─ GroundModel
 │     │  ├─ RoadSurface        # 真实 Grid Surface 接触地面
 │     │  └─ RoadVisualization  # 视觉辅助层
 │     ├─ wheel / belt assemblies
-│     └─ WheelTorqueDistribution
-├─ DriveAndCommand            # 固定制动/人工输入基线
-├─ RLBrakeController          # TD3 观测、奖励、终止与制动力输出
-├─ ManualRLSwitchL/R          # Manual 与 RL 制动力通道切换
+│     └─ contact force blocks
 └─ MonitorAndOutputs
 ```
 
-`RLControlEnable` 使用：
+控制模式由 `scene.control_mode` 决定：
 
-```matlab
-1 - tank1Visual.rl.enabled
-```
-
-当 `scene.control_mode = "Manual"` 时，模型使用 `DriveAndCommand`；当 `scene.control_mode = "RLBrake"` 时，模型使用 `RLBrakeController` 输出的左右制动力矩。
+| 模式 | 含义 |
+| --- | --- |
+| `"Manual"` | 使用外部输入命令和 `ManualTorqueLogic` |
+| `"RLBrake"` | 使用 `RLBrakeController/TD3Agent` 输出左右制动力矩 |
+| `"PIDBrake"` | 使用 `PIDBrakeController` 输出左右制动力矩，用于传统基线对比 |
 
 ## 3. 道路与接触地面
 
@@ -57,27 +70,15 @@ tank1Visual.road.surface_y_m
 tank1Visual.road.surface_z_m
 ```
 
-这里的 `surface_z_m` 是 `Grid Surface` 块局部坐标中的高度数据。经过 `RoadSurfaceFrame` 和 `GroundInterfaceFrame` 后，当前接触法向应与世界 `+Z` 对齐，重力应沿世界 `-Z`。
-
-兼容旧逻辑的别名仍然保留：
-
-```matlab
-tank1Visual.road.grid_x_m
-tank1Visual.road.grid_y_m
-tank1Visual.road.grid_z_m
-```
-
-`RoadVisualization` 只用于视觉显示，例如左右附着颜色层、对接区域、参考条纹等，不应作为第二套物理地面理解。
-
-当前主判据不是 CAD 可视坐标名，而是“重力方向、地面法向、6DOF 日志轴”三者必须一致。`SimulationEnvironment/Mechanism Configuration` 的重力当前为：
+这里的 `surface_z_m` 是 `Grid Surface` 块局部坐标中的高度数据。经过 `RoadSurfaceFrame` 和 `GroundInterfaceFrame` 后，当前接触法向应与世界 `+Z` 对齐，重力应沿世界 `-Z`：
 
 ```matlab
 [0 0 -tank1Visual.params.gravity]
 ```
 
-因此车辆不再依赖根部垂向支撑。`Body6DOFJoint` 的初始目标仅用于设置装配位姿，不作为运动约束。当前接触支撑诊断主要看接触法向力、穿透量、车体 `Pz/Vz` 趋势和轮式接触点是否在轮胎下顶点闭合。
+车辆不依赖根部垂向支撑。`Body6DOFJoint` 的初始目标只用于装配位姿和初始速度，不作为坡道运动约束。
 
-接触承载当前处于标定阶段，默认短仿真参数为：
+接触承载默认参数：
 
 ```matlab
 contact_body_vertical_equilibrium_y_m = -0.160
@@ -86,7 +87,7 @@ contact_normal_damping = 8.0e3
 contact_normal_transition_region_width = 5.0e-3
 ```
 
-`GroundModel` 中 10 个 `Spatial Contact Force` 块已经输出接触诊断量：
+`GroundModel` 中 10 个 `Spatial Contact Force` 块输出接触诊断量：
 
 ```matlab
 tank1ContactNormalForce
@@ -94,11 +95,7 @@ tank1ContactPenetrationDepth
 tank1ContactSupportMetrics
 ```
 
-长时间直线和坡道仿真前，应先运行 1-2 秒短仿真确认垂向接触稳定。判断标准应以接触法向力、穿透量、车体是否沿 `Z` 穿地，以及轮式接触点是否在轮胎下顶点闭合为准，而不是只看视觉上轮子是否贴地。
-
-左右驱动轮轴是镜像装配。当前手动前进油门在控制层输出左右同号负扭矩；进入物理轮轴前，左右物理分配相对早期版本整体取反，并保留右侧镜像。因此直线前进时，日志中应看到类似 `[-300 -300 60 -60]`：前两个是左右控制命令，后两个是左右每轮物理扭矩。
-
-可视接触对齐方面，轮胎接触代理点云必须与车轮转动轴同轴；当前点云为绕局部车轮轴的一圈，不再加入高度偏置。贴地高度应通过接触帧或初始车身高度调整，不能通过偏移点云圆心解决。
+判断接触是否正确时优先看接触法向力、穿透量、车体是否沿 `Z` 穿地，以及轮式接触点是否在轮胎下顶点闭合。`RoadVisualization` 只用于颜色层、标记和视觉辅助，不是第二套物理地面。
 
 ## 4. 场景系统
 
@@ -107,6 +104,8 @@ tank1ContactSupportMetrics
 ```matlab
 scripts/scenarios/get_tank1_visual_scene.m
 scripts/scenarios/make_tank1_visual_brake_scene.m
+scripts/scenarios/tank1_general_brake_scenario_set.m
+scripts/scenarios/tank1_sample_brake_training_scene.m
 ```
 
 运行入口：
@@ -117,18 +116,20 @@ scripts/run/run_tank1_visual_belt_contact_work.m
 scripts/run/open_tank1_visual_brake_scene_panel.m
 ```
 
-当前主要场景：
+当前主要评估场景：
 
-| 场景 | 中文含义 | 说明 |
-| --- | --- | --- |
-| `Brake_HighMu_Flat` | 高附着平路制动 | 基准训练场景 |
-| `Brake_LowMu_Flat` | 低附着平路制动 | 泛化验证场景 |
-| `Brake_SplitMu` | 对开路面制动 | 左右附着不同 |
-| `Brake_Uphill` | 上坡制动 | 纵向正坡度 |
-| `Brake_Downhill` | 下坡制动 | 纵向负坡度 |
-| `Brake_Docking_Road` | 对接路面制动 | 台阶和接缝凸起 |
-| `Diff_Brake_Turn` | 差速制动转向 | 左右扭矩差异 |
-| `Rough_Docking_Road` | 不平整对接路面 | hills 地形缩放 |
+| 场景 | 中文含义 |
+| --- | --- |
+| `Brake_HighMu_Flat` | 高附着平路制动 |
+| `Brake_LowMu_Flat` | 低附着平路制动 |
+| `Brake_SplitMu` | 对开路面制动，左右附着不同 |
+| `Brake_Uphill` | 上坡制动 |
+| `Brake_Downhill` | 下坡制动 |
+| `Brake_Docking_Road` | 对接路面制动 |
+| `Brake_Step_Joint_Bump` | 台阶和接缝凸起制动 |
+| `Diff_Brake_Turn` | 差速制动转向 |
+| `Brake_Torque_Asymmetry` | 左右制动能力差异 |
+| `Rough_Docking_Road` | 不平整对接路面 |
 
 `make_tank1_visual_brake_scene.m` 支持运行时覆盖：
 
@@ -139,10 +140,18 @@ scripts/run/open_tank1_visual_brake_scene_panel.m
 'RLSampleTime'
 'SurfaceMuLeft'
 'SurfaceMuRight'
+'LeftBrakeCapacityScale'
+'RightBrakeCapacityScale'
 'LongitudinalGradeDeg'
+'LateralGradeDeg'
 'BrakeLevel'
+'BrakeStartTime'
 'ThrottleLevel'
 'SteerLevel'
+'DiffBrakeBias'
+'RoadStepHeightM'
+'JointBumpHeightM'
+'BaseRoughAmpM'
 'ContactBodyVerticalY'
 'ContactBodyVerticalZ'
 'ContactNormalStiffness'
@@ -158,51 +167,52 @@ scripts/run/open_tank1_visual_brake_scene_panel.m
 scripts/init/tank1_visual_belt_contact_work_init.m
 ```
 
-该脚本负责生成：
+该脚本生成：
 
 ```matlab
 tank1Visual.scene
+tank1Visual.params
 tank1Visual.road
 tank1Visual.drive
 tank1Visual.rl
+tank1Visual.pid
 ```
 
-其中 `tank1Visual.rl` 包含 RL 控制所需参数，例如采样时间、初始速度、停止速度阈值、最大侧偏限制、路面附着、坡度和制动力矩变化率限制。
+`tank1_prepare_visual_belt_contact_work_model.m` 负责设置模型工作区、重力、道路坐标、接触参数和外部输入 Dataset。
 
 ## 6. TD3 制动控制架构
 
-RL 控制安装脚本：
-
-```matlab
-scripts/rl/tank1_install_rl_brake_controller.m
-```
-
-环境创建脚本：
+主要脚本：
 
 ```matlab
 scripts/rl/tank1_create_rl_env.m
-```
-
-TD3 Agent 创建脚本：
-
-```matlab
 scripts/rl/tank1_create_td3_agent.m
-```
-
-训练入口：
-
-```matlab
+scripts/rl/tank1_rl_specs.m
 scripts/rl/train_tank1_td3_brake_controller.m
 ```
 
-RL 模式下的控制逻辑：
+RL 模式下：
 
 - 不给驱动力矩；
 - 使用 `InitialSpeedMps` 设置初始速度；
-- 手动 `ThrottleCmd / SteerCmd / BrakeCmd` 置零；
+- 外部 `ThrottleCmd / SteerCmd / BrakeCmd` 置零；
 - TD3 Agent 输出 `[leftBrakeTorque; rightBrakeTorque]`；
-- 左右制动力矩经过限幅和变化率限制后进入 `VehicleDynamicsModel`；
-- 训练目标由制动距离、横摆角速度、俯仰、侧偏、制动平顺性和稳定终止条件共同构成。
+- 左右制动力矩经过限幅和变化率限制后进入 `VehicleDynamicsModel`。
+
+通用多工况训练：
+
+```matlab
+result = train_tank1_td3_brake_controller( ...
+    'ScenarioSet','GeneralBrake', ...
+    'RandomizeEpisodes',true, ...
+    'InitialSpeedMps',8, ...
+    'StopTime',6, ...
+    'MaxEpisodes',500, ...
+    'MaxStepsPerEpisode',120, ...
+    'UseFastRestart',"on");
+```
+
+随机多工况会改变 Simscape 接触摩擦参数。由于这些参数不可在 Fast Restart 中调节，代码会自动强制关闭 Fast Restart。固定单工况训练仍可使用 Fast Restart。
 
 ## 7. TD3 观测、动作和奖励
 
@@ -222,32 +232,102 @@ action(2): 右侧制动力矩 N*m
 观测空间：
 
 ```matlab
-obsInfo = rlNumericSpec([12 1])
+obsInfo = rlNumericSpec([20 1])
 ```
 
-观测包含速度、纵向/横向速度、横摆角速度、俯仰角速度、侧偏、左右制动力矩、左右附着系数和坡度等信息。
+观测包含：
 
-奖励函数当前采用稳定性优先思路，惩罚：
+- 速度、纵向速度、横向速度；
+- 横摆、俯仰、滚转角速度相关项；
+- 横向偏移；
+- 左右制动力矩反馈；
+- 左右附着系数；
+- 纵向/横向坡度；
+- 台阶高度、接缝凸起、粗糙度；
+- 目标转向和差速制动偏置；
+- 左右制动能力比例。
 
-- 速度未下降；
-- 横摆角速度过大；
-- 俯仰/滚转变化过大；
-- 侧向偏移过大；
-- 左右制动力矩差异过大；
-- 制动距离过长。
+奖励函数以稳定制动为主，惩罚速度未下降、横摆误差、俯仰/滚转、侧向偏移、动作不平顺和制动距离。成功停车加奖励，失稳扣奖励。
 
 终止条件包括：
 
 - 车辆速度低于停止阈值；
 - 侧偏过大；
-- 横摆或俯仰角速度超过稳定性阈值。
+- 横摆、俯仰或滚转角速度超过稳定性阈值。
 
-## 8. 如何运行当前项目
+## 8. PID 基线与评估
+
+PID 基线控制器位于：
+
+```text
+DriveAndComman/PIDBrakeController
+```
+
+相关参数位于：
+
+```matlab
+tank1Visual.pid
+```
+
+PID 基线用于效果对比，不作为主要智能控制方案。评估入口：
+
+```matlab
+report = evaluate_tank1_brake_controllers( ...
+    'ScenarioSet','GeneralBrakeEval', ...
+    'Controllers',["TD3","PID"], ...
+    'InitialSpeedMps',8, ...
+    'UseFastRestart',"off", ...
+    'Plots',"summary");
+```
+
+评估输出：
+
+```matlab
+report.summary
+```
+
+主要指标：
+
+- `Stopped`：是否停车；
+- `StopTime_s`：停车时间；
+- `StopDistance_m`：停车距离；
+- `FinalSpeed_mps`：最终速度；
+- `MaxLateralOffset_m`：最大横向偏移；
+- `MaxYawRate_radps`、`MaxPitchRate_radps`、`MaxRollRate_radps`：稳定性指标；
+- `Unstable`：是否失稳。
+
+绘图入口：
+
+```matlab
+plot_tank1_td3_pid_comparison(report)
+plot_tank1_td3_pid_comparison('Plots',"all")
+```
+
+## 9. 保存训练后的 Agent
+
+不要保存完整 `result`，因为其中包含环境和 Simulink 对象。推荐：
+
+```matlab
+agent = result.agent;
+trainingStats = result.trainingStats;
+
+save('trained_tank1_td3_general_brake_agent.mat', ...
+    'agent', 'trainingStats', '-v7.3');
+```
+
+加载：
+
+```matlab
+load('trained_tank1_td3_general_brake_agent.mat','agent');
+assignin('base','tank1TD3Agent',agent);
+```
+
+## 10. 如何运行当前项目
 
 打开项目：
 
 ```matlab
-openProject("D:\MATLAB\anzhuang\bin\tank1\Tank1_Brake_Platform.prj")
+openProject("Tank1_Brake_Platform.prj")
 ```
 
 普通制动场景：
@@ -267,62 +347,33 @@ simOut = run_tank1_visual_belt_contact_work( ...
     'Scene','Brake_HighMu_Flat', ...
     'InitialSpeedMps',8, ...
     'StopTime',6, ...
-    'UseFastRestart','off');
+    'UseFastRestart','on');
 ```
 
-开始训练：
-
-```matlab
-result = train_tank1_td3_brake_controller( ...
-    'Scene','Brake_HighMu_Flat', ...
-    'InitialSpeedMps',8, ...
-    'StopTime',6, ...
-    'MaxEpisodes',200, ...
-    'MaxStepsPerEpisode',120, ...
-    'Plots','training-progress', ...
-    'Verbose',true);
-```
-
-使用训练后的策略运行：
-
-```matlab
-agent = result.agent;
-agent.UseExplorationPolicy = false;
-simOut = sim(env, agent);
-```
-
-## 9. 结果和指标
-
-当前精简交付版不再保留独立评估/报表脚本。训练结果主要从 `train_tank1_td3_brake_controller` 返回的 `result`、训练进度窗口、模型 `logsout` 和工作区中的仿真输出读取。
-
-建议关注的主要指标：
-
-- `StopDistance_m`：制动距离；
-- `MaxYawRate_radps`：最大横摆角速度；
-- `MaxLateralOffset_m`：最大侧偏量；
-- `MeanDecel_mps2`：平均减速度；
-- 制动力矩变化率：用于判断制动动作是否过于抖动。
-
-## 10. 已验证状态
+## 11. 已验证状态
 
 当前已完成并验证：
 
+- 27 个 `File Solid` 几何路径已改为工程相对路径；
 - 主模型 `SimulationCommand update` 通过；
 - RL Agent block 可绑定 `tank1TD3Agent`；
 - 闭环 TD3 环境可创建；
 - 最小 RL 仿真可运行；
 - 1 episode 训练烟测通过；
+- 随机多工况训练会自动关闭 Fast Restart；
+- TD3/PID 对比评估脚本可生成 `report.summary`；
+- `plot_tank1_td3_pid_comparison` 绘图烟测通过；
 - 新增和修改的 MATLAB 脚本通过 Code Analyzer 静态检查。
 
-## 11. 当前注意事项
+## 12. 当前注意事项
 
-1. 当前 TD3 控制链路已经可训练，但默认 agent 未经过充分训练，不能直接代表最终控制效果。
-2. 建议先在 `Brake_HighMu_Flat` 上训练，再用 `Brake_LowMu_Flat` 和 `Brake_SplitMu` 做泛化验证。
-3. 若训练曲线不收敛，应优先调整奖励权重、训练回合数、初始速度范围和终止条件。
-4. Multibody 可视化仍用于辅助检查车身三维姿态、道路接触和失稳工况。
+1. 当前 TD3 控制链路已经可训练，但 agent 性能取决于训练回合数和奖励收敛情况。
+2. `Episode Q0` 可以为负，不能单独作为训练失败依据，应结合 `AverageReward` 和评估指标判断。
+3. 随机多工况训练不能实际使用 Fast Restart，因为接触摩擦参数不可调。
+4. 如果换电脑后几何丢失，优先检查是否通过 `.prj` 打开工程，以及 `data/geometry` 目录是否完整。
 5. `RoadSurface` 仍是唯一真实接触地面，修改可视化层时不要改变物理接触边界。
 
-## 12. 相关文档
+## 13. 相关文档
 
 项目启动和常用命令：
 
@@ -339,5 +390,5 @@ docs/TD3_BRAKE_TRAINING_GUIDE.md
 贡献者说明：
 
 ```text
-AGENTS.md
+docs/AGENTS.md
 ```

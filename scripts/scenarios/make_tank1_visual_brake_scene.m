@@ -15,6 +15,8 @@ end
 p = inputParser;
 addParameter(p, 'SurfaceMuLeft', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'SurfaceMuRight', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'LeftBrakeCapacityScale', NaN, @local_is_scalar_or_nan);
+addParameter(p, 'RightBrakeCapacityScale', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'LongitudinalGradeDeg', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'LateralGradeDeg', NaN, @local_is_scalar_or_nan);
 addParameter(p, 'BrakeLevel', NaN, @local_is_scalar_or_nan);
@@ -42,6 +44,8 @@ opts = p.Results;
 scene = get_tank1_visual_scene(sceneSelector);
 scene = local_apply_if_finite(scene, 'surface_mu_left', opts.SurfaceMuLeft);
 scene = local_apply_if_finite(scene, 'surface_mu_right', opts.SurfaceMuRight);
+scene = local_apply_if_finite(scene, 'left_brake_capacity_scale', opts.LeftBrakeCapacityScale);
+scene = local_apply_if_finite(scene, 'right_brake_capacity_scale', opts.RightBrakeCapacityScale);
 scene = local_apply_if_finite(scene, 'grade_longitudinal_deg', opts.LongitudinalGradeDeg);
 scene = local_apply_if_finite(scene, 'grade_lateral_deg', opts.LateralGradeDeg);
 scene = local_apply_if_finite(scene, 'target_brake_level', opts.BrakeLevel);
@@ -137,6 +141,8 @@ function nv = local_panel_to_name_value(panel)
 fieldMap = { ...
     'surface_mu_left', 'SurfaceMuLeft'; ...
     'surface_mu_right', 'SurfaceMuRight'; ...
+    'left_brake_capacity_scale', 'LeftBrakeCapacityScale'; ...
+    'right_brake_capacity_scale', 'RightBrakeCapacityScale'; ...
     'longitudinal_grade_deg', 'LongitudinalGradeDeg'; ...
     'lateral_grade_deg', 'LateralGradeDeg'; ...
     'brake_level', 'BrakeLevel'; ...

@@ -138,6 +138,34 @@ switch selector
         scene.target_steer_level = 0.35;
         scene = local_apply_brake_profile(scene, 0.75, 0.90, 0.35, 10.0);
 
+    case {"brake_torque_asymmetry", "torque_asymmetry", "left_right_torque_diff"}
+        scene = local_make_flat_scene(scene);
+        scene.id = 18;
+        scene.name = "Brake_Torque_Asymmetry";
+        scene.description = "左右制动能力差异制动场景";
+        scene.scene_group = "brake_realtime";
+        scene.surface_mu_left = 0.72;
+        scene.surface_mu_right = 0.72;
+        scene.left_brake_capacity_scale = 1.00;
+        scene.right_brake_capacity_scale = 0.65;
+        scene.target_brake_level = 0.90;
+        scene = local_apply_brake_profile(scene, 0.90, 0.90, 0.0, 10.0);
+
+    case {"brake_step_joint_bump", "step_joint_bump", "joint_bump_brake"}
+        scene.id = 19;
+        scene.name = "Brake_Step_Joint_Bump";
+        scene.description = "台阶和接缝凸起制动场景";
+        scene.scene_group = "brake_realtime";
+        scene.terrain_style = "docking_road";
+        scene.road_profile_mode = "docking";
+        scene.dock_step_height_m = 0.045;
+        scene.joint_bump_height_m = 0.018;
+        scene.base_rough_amp_m = 0.002;
+        scene.surface_mu_left = 0.65;
+        scene.surface_mu_right = 0.65;
+        scene.target_brake_level = 0.85;
+        scene = local_apply_brake_profile(scene, 0.85, 0.85, 0.0, 12.0);
+
     otherwise
         error('tank1:UnknownScene', 'Unknown scene selector: %s', selector);
 end
@@ -188,6 +216,8 @@ scene = struct( ...
     'contact_normal_transition_region_width', 5.0e-3, ...
     'surface_mu_left', 0.70, ...
     'surface_mu_right', 0.70, ...
+    'left_brake_capacity_scale', 1.0, ...
+    'right_brake_capacity_scale', 1.0, ...
     'grade_longitudinal_deg', 0.0, ...
     'grade_lateral_deg', 0.0, ...
     'target_throttle_level', 1.00, ...

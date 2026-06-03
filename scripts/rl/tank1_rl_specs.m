@@ -11,11 +11,12 @@ if nargin < 1 || isempty(tank1Visual)
     end
 end
 
-obsInfo = rlNumericSpec([12 1], ...
-    LowerLimit=-inf(12,1), ...
-    UpperLimit=inf(12,1));
+obsDim = 20;
+obsInfo = rlNumericSpec([obsDim 1], ...
+    LowerLimit=-inf(obsDim,1), ...
+    UpperLimit=inf(obsDim,1));
 obsInfo.Name = "tank1BrakeObservation";
-obsInfo.Description = "speed, body rates, lateral offset, brake torques, road mu, grade";
+obsInfo.Description = "speed, body rates, lateral state, brake torques, road mu, grade, road features, targets, brake capacity";
 
 maxBrakeTorque = max(1.0, double(tank1Visual.drive.max_side_brake_torque_n_m));
 actInfo = rlNumericSpec([2 1], ...
